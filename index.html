@@ -2,16 +2,24 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#11161d" />
-  <title>CronoMapa — Comparador Histórico, Rutas Romanas, BIC y Relieve</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f141b" />
+  <!-- Acabado App real en iPhone / iOS y Android -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CronoMapa" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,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" />
+
+  <title>CronoMapa — Comparador Histórico, LiDAR IGN, Rutas, BIC y GPS</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg: #0f141b;
-      --panel: rgba(17, 23, 32, 0.95);
-      --card: rgba(11, 16, 23, 0.72);
+      --panel: rgba(16, 22, 31, 0.95);
+      --card: rgba(10, 15, 22, 0.76);
       --border: #273242;
       --text: #e6edf3;
       --muted: #93a4b8;
@@ -21,6 +29,8 @@
       --danger: #f87171;
       --purple: #c084fc;
       --green: #34d399;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body, #map {
@@ -28,7 +38,7 @@
       height: 100%;
       overflow: hidden;
       background: #0b0f14;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text);
       -webkit-tap-highlight-color: transparent;
     }
@@ -63,19 +73,79 @@
       cursor: ew-resize;
       touch-action: none;
       user-select: none;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Cruceta central opcional */
+    #crosshair {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 940;
+      display: none;
+    }
+    #crosshair::before, #crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(245, 158, 11, 0.92);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+    }
+    #crosshair::before {
+      top: 50%; left: 0; right: 0; height: 2px; transform: translateY(-50%);
+    }
+    #crosshair::after {
+      left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%);
+    }
+    #crosshair .ch-ring {
+      position: absolute;
+      inset: 8px;
+      border: 2px solid rgba(245, 158, 11, 0.92);
+      border-radius: 50%;
+      box-shadow: 0 0 4px rgba(0,0,0,0.85);
+    }
+
+    /* Banner de aviso WMS (p. ej. si Fontán no responde) */
+    #wms-alert {
+      position: fixed;
+      top: calc(60px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1180;
+      background: rgba(30, 22, 12, 0.96);
+      border: 1px solid var(--warn);
+      color: #fde68a;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: min(460px, calc(100vw - 24px));
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+    }
+    #wms-alert .alert-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
     }
 
     /* Etiquetas flotantes Izquierda / Derecha */
     .side-pill {
       position: fixed;
-      bottom: 44px;
+      bottom: calc(40px + var(--safe-bottom));
       z-index: 920;
-      background: rgba(15, 20, 27, 0.86);
+      background: rgba(15, 20, 27, 0.88);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text);
       pointer-events: none;
@@ -91,37 +161,41 @@
     /* Botón abrir/cerrar panel */
     #toggle-panel {
       position: fixed;
-      top: 12px;
+      top: calc(12px + var(--safe-top));
       left: 12px;
       z-index: 1200;
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 10px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       backdrop-filter: blur(10px);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     }
     #toggle-panel:hover { border-color: var(--accent); }
 
-    /* Botón rápido GPS flotante (muy cómodo en móvil) */
-    #quick-gps {
+    /* Barra rápida flotante superior derecha (GPS, Cruceta, Guardar Pin) */
+    .quick-bar {
       position: fixed;
-      top: 12px;
+      top: calc(12px + var(--safe-top));
       right: 54px;
       z-index: 1100;
+      display: flex;
+      gap: 6px;
+    }
+    .quick-btn {
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
       font-size: 16px;
       cursor: pointer;
       display: flex;
@@ -129,16 +203,31 @@
       justify-content: center;
       backdrop-filter: blur(10px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.15s, background 0.15s;
     }
-    #quick-gps:hover { border-color: var(--accent); }
+    .quick-btn:hover { border-color: var(--accent); }
+    .quick-btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .quick-btn.recording {
+      background: rgba(248, 113, 113, 0.24);
+      border-color: var(--danger);
+      animation: pulse-rec 1.4s infinite;
+    }
+    @keyframes pulse-rec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(248, 113, 113, 0); }
+    }
 
     /* Panel lateral */
     #sidebar {
       position: fixed;
-      top: 58px;
+      top: calc(58px + var(--safe-top));
       left: 12px;
-      bottom: 12px;
-      width: 360px;
+      bottom: calc(12px + var(--safe-bottom));
+      width: 368px;
       max-width: calc(100vw - 24px);
       background: var(--panel);
       border: 1px solid var(--border);
@@ -151,7 +240,7 @@
       transition: transform 0.22s ease, opacity 0.22s ease;
     }
     #sidebar.collapsed {
-      transform: translateX(-390px);
+      transform: translateX(-400px);
       opacity: 0;
       pointer-events: none;
     }
@@ -167,8 +256,8 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 9px 4px;
-      font-size: 12px;
+      padding: 9px 3px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       border-radius: 8px 8px 0 0;
@@ -183,6 +272,7 @@
     .panel-body {
       padding: 12px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -200,17 +290,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"], input[type="number"], textarea {
       width: 100%;
       padding: 8px 10px;
       background: #0b1017;
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 13px;
+      font-family: inherit;
     }
-    select:focus, input:focus { outline: none; border-color: var(--accent); }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 
     .control-group {
       background: var(--card);
@@ -222,6 +314,7 @@
       gap: 8px;
     }
     .row { display: flex; gap: 7px; align-items: center; }
+    .row-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
     .row-between { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
 
     input[type="range"] {
@@ -255,19 +348,21 @@
     }
 
     button.btn {
-      padding: 8px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #18212e;
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
+      text-align: center;
     }
     button.btn:hover { border-color: var(--accent); background: #1f2b3d; }
     button.btn.primary { background: var(--accent); color: #08121c; border-color: var(--accent); }
     button.btn.primary:hover { background: var(--accent-hover); }
+    button.btn.green { background: rgba(52, 211, 153, 0.18); border-color: var(--green); color: #6ee7b7; }
     button.btn.warn { background: rgba(245, 158, 11, 0.18); border-color: var(--warn); color: #fcd34d; }
     button.btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: var(--accent); }
     button.btn.danger { border-color: rgba(248, 113, 113, 0.45); color: var(--danger); }
@@ -288,16 +383,110 @@
       color: var(--accent);
     }
 
+    /* Estadísticas GPS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .stat-box {
+      background: #0b1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+    .stat-val { font-size: 13px; font-weight: 700; color: var(--text); }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* Lista de puntos guardados */
+    .pin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .pin-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+    .pin-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .pin-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pin-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* Modal rápido para guardar punto (muy cómodo en iPhone) */
+    #pin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.72);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    #pin-modal {
+      width: 100%;
+      max-width: 360px;
+      background: #141c27;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.75);
+    }
+    .color-row {
+      display: flex;
+      gap: 8px;
+    }
+    .color-chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .color-chip.selected { border-color: #fff; transform: scale(1.12); }
+
     .status-bar {
       position: fixed;
-      bottom: 10px;
+      bottom: calc(8px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       background: var(--panel);
       border: 1px solid var(--border);
       padding: 5px 12px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       z-index: 1050;
       backdrop-filter: blur(8px);
@@ -307,7 +496,35 @@
       text-overflow: ellipsis;
     }
 
-    .leaflet-top.leaflet-left { top: 12px; left: auto; right: 12px; }
+    /* Ajustes Leaflet en modo oscuro + Safe Areas */
+    .leaflet-top.leaflet-left {
+      top: calc(12px + var(--safe-top));
+      left: auto;
+      right: 12px;
+    }
+    .leaflet-bottom.leaflet-left {
+      bottom: calc(68px + var(--safe-bottom));
+      left: 12px;
+    }
+    .leaflet-control-scale-line {
+      background: rgba(15, 20, 27, 0.85) !important;
+      color: var(--text) !important;
+      border: 1.5px solid var(--accent) !important;
+      border-top: none !important;
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      padding: 2px 6px !important;
+      border-radius: 0 0 4px 4px;
+    }
+    .leaflet-bar a {
+      background-color: var(--panel) !important;
+      color: var(--text) !important;
+      border-color: var(--border) !important;
+    }
+    .leaflet-bar a:hover {
+      background-color: #1f2b3d !important;
+      color: var(--accent) !important;
+    }
     .leaflet-pane.hillshade-pane { mix-blend-mode: multiply; }
     .leaflet-popup-content-wrapper {
       background: #141b25;
@@ -336,19 +553,33 @@
 <div id="map"></div>
 <div id="swipe-line"></div>
 <div id="swipe-handle" title="Arrastra para comparar">↔</div>
+<div id="crosshair"><div class="ch-ring"></div></div>
+
+<div id="wms-alert">
+  <div style="flex:1;">
+    <div id="wms-alert-text"></div>
+    <div class="alert-actions" id="wms-alert-actions"></div>
+  </div>
+  <button class="btn btn-sm" id="wms-alert-close">✕</button>
+</div>
 
 <div id="pill-left" class="side-pill">Izq: PNOA Actual</div>
 <div id="pill-right" class="side-pill">Der: Vuelo 1956-57</div>
 
-<button id="toggle-panel">☰ Capas y Patrimonio</button>
-<button id="quick-gps" title="Centrar en mi GPS">📍</button>
+<button id="toggle-panel">☰ Menú</button>
+
+<div class="quick-bar">
+  <button class="quick-btn" id="quick-pin" title="Guardar punto (GPS o centro)">📌</button>
+  <button class="quick-btn" id="quick-crosshair" title="Activar cruceta central">🎯</button>
+  <button class="quick-btn" id="quick-gps" title="Seguimiento GPS en vivo">📍</button>
+</div>
 
 <aside id="sidebar">
   <div class="tabs">
     <button class="tab-btn active" data-tab="tab-layers">Mapas</button>
-    <button class="tab-btn" data-tab="tab-heritage">BIC y Rutas</button>
-    <button class="tab-btn" data-tab="tab-custom">Plano propio</button>
-    <button class="tab-btn" data-tab="tab-tools">Útiles</button>
+    <button class="tab-btn" data-tab="tab-heritage">Patrimonio</button>
+    <button class="tab-btn" data-tab="tab-gps">GPS y Puntos</button>
+    <button class="tab-btn" data-tab="tab-tools">Plano / WMS</button>
   </div>
 
   <div class="panel-body">
@@ -364,7 +595,7 @@
       </div>
 
       <div class="control-group">
-        <label class="section-title">Capa derecha (Histórica / Romana / Relieve)</label>
+        <label class="section-title">Capa derecha (Histórica / Romana / LiDAR)</label>
         <select id="right-layer-select"></select>
         <div class="row-between" style="margin-top:2px;">
           <span>Opacidad capa derecha</span>
@@ -384,8 +615,12 @@
           Catastro (parcelas, lindes y caminos públicos)
         </label>
         <label class="check-item">
+          <input type="checkbox" id="ov-mdt-ign" />
+          Relieve LiDAR Oficial IGN (MDT — máximo detalle en España)
+        </label>
+        <label class="check-item">
           <input type="checkbox" id="ov-hillshade" />
-          Relieve sombreado LiDAR (ver muros/bancales bajo monte)
+          Relieve sombreado ESRI (rápido / válido en Portugal)
         </label>
         <label class="check-item">
           <input type="checkbox" id="ov-labels" />
@@ -400,13 +635,13 @@
           <button class="btn primary" id="search-btn">Ir</button>
         </div>
         <div class="row">
-          <button class="btn" id="gps-btn" style="flex:1;">📍 Mi GPS</button>
-          <button class="btn" id="share-btn" style="flex:1;">🔗 Copiar vista</button>
+          <button class="btn" id="share-btn" style="flex:1;">🔗 Copiar enlace vista</button>
+          <button class="btn" id="toggle-ch-btn" style="flex:1;">🎯 Cruceta centro</button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: RUTAS ANTIGUAS, BIC Y ZONAS PROTEGIDAS -->
+    <!-- TAB 2: PATRIMONIO, BIC, RUTAS Y MAPAS PRE-1850 -->
     <div id="tab-heritage" class="tab-content">
       <div class="control-group">
         <label class="section-title">
@@ -415,7 +650,7 @@
         </label>
         <button class="btn warn" id="load-heritage-btn">🔍 Cargar patrimonio y vías en esta zona</button>
         <p class="note">
-          Consulta OpenStreetMap/Overpass en el encuadre actual (zoom ≥ 10) para marcar vías romanas, yacimientos, castros, mámoas, petroglifos y bienes catalogados (BIC).
+          Consulta OpenStreetMap/Overpass en el encuadre actual (zoom ≥ 10) para marcar vías romanas, castros, mámoas, petroglifos y bienes catalogados (BIC).
         </p>
 
         <label class="check-item">
@@ -444,9 +679,6 @@
           <span id="buffer-val">200 m</span>
         </div>
         <input type="range" id="buffer-slider" min="0" max="500" step="50" value="200" />
-        <p class="note">
-          Dibuja un círculo orientativo de cautela alrededor de cada yacimiento o BIC detectado. Verifica siempre el perímetro oficial en el visor autonómico.
-        </p>
       </div>
 
       <div class="control-group">
@@ -470,108 +702,206 @@
       </div>
 
       <div class="control-group">
-        <label class="section-title">Comprobar esta misma zona en visores oficiales</label>
+        <label class="section-title">Mapas anteriores a 1850 y Visores Oficiales</label>
+        <p class="note">
+          Muchos mapas de los siglos XVI–XIX (como Fontán 1845 o planos militares) no tienen WMS público abierto. Ábrelos directamente en esta zona o descárgalos para cargarlos en <em>Plano / WMS</em>:
+        </p>
+        <div class="row">
+          <button class="btn" id="open-fontan-xunta" style="flex:1;">🗺️ Fontán 1845 (Xunta)</button>
+          <button class="btn" id="open-oldmaps" style="flex:1;">📜 OldMaps (s. XVI–XIX)</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="open-defensa" style="flex:1;">⚔️ Defensa (Militares)</button>
+          <button class="btn" id="open-galiciana" style="flex:1;">📚 Galiciana / Rumsey</button>
+        </div>
         <div class="row">
           <button class="btn" id="open-pba-btn" style="flex:1;">🏛️ PBA Xunta (BIC)</button>
-          <button class="btn" id="open-catastro-btn" style="flex:1;">📐 Catastro</button>
+          <button class="btn" id="open-catastro-btn" style="flex:1;">📐 Catastro aquí</button>
         </div>
-        <p class="note">
-          Abre directamente el Plan Básico Autonómico (Patrimonio Cultural oficial de Galicia) o la Sede del Catastro para comprobar cautelas legales oficiales.
-        </p>
       </div>
     </div>
 
-    <!-- TAB 3: PLANO PROPIO -->
-    <div id="tab-custom" class="tab-content">
+    <!-- TAB 3: GPS CONTINUO, TRACK GPX Y PUNTOS GUARDADOS -->
+    <div id="tab-gps" class="tab-content">
       <div class="control-group">
-        <label class="section-title">Superponer mapa antiguo propio (JPG / PNG / WebP)</label>
-        <input type="file" id="custom-file" accept="image/*" />
+        <label class="section-title">
+          <span>Seguimiento GPS y Rastro en vivo</span>
+          <span class="badge" id="gps-state-badge">Inactivo</span>
+        </label>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="track-dist">0 m</div>
+            <div class="stat-lbl">Recorrido</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="track-pts">0</div>
+            <div class="stat-lbl">Puntos</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="gps-acc">—</div>
+            <div class="stat-lbl">Precisión</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn green" id="gps-watch-btn" style="flex:1;">📍 Activar GPS vivo</button>
+          <button class="btn warn" id="track-rec-btn" style="flex:1;">⏺️ Grabar rastro</button>
+        </div>
+        <label class="check-item">
+          <input type="checkbox" id="gps-autofollow" checked />
+          Centrar mapa automáticamente al caminar
+        </label>
+        <div class="row">
+          <button class="btn" id="export-gpx-btn" style="flex:1;">⬇️ Exportar GPX</button>
+          <button class="btn danger" id="clear-track-btn">🗑️ Borrar rastro</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="section-title">
+          <span>Importar ruta o calzada (.GPX)</span>
+          <button class="btn btn-sm danger" id="clear-import-gpx-btn" style="display:none;">Quitar GPX</button>
+        </label>
+        <input type="file" id="import-gpx-file" accept=".gpx,application/gpx+xml,text/xml" />
         <p class="note">
-          Para cartas náuticas, planos militares (s. XVII–XIX) de Defensa, Biblioteca Nacional o Galiciana. Se centra en la vista actual para encajarlo a ojo.
+          Carga cualquier archivo <code>.gpx</code> (vías romanas, rutas antiguas, salidas anteriores) para verlo superpuesto sobre 1956 o el LiDAR.
         </p>
       </div>
 
-      <div id="custom-image-controls" class="control-group">
-        <label class="check-item">
-          <input type="checkbox" id="img-in-swipe" />
-          Incluir el plano propio en la cortinilla
+      <div class="control-group">
+        <label class="section-title">
+          <span>Puntos guardados (en tu móvil)</span>
+          <span class="badge" id="pins-count">0</span>
         </label>
-
-        <div class="row-between">
-          <span>Opacidad</span>
-          <span id="img-op-val">75%</span>
+        <div class="row">
+          <button class="btn primary" id="add-pin-gps-btn" style="flex:1;">📌 En mi GPS</button>
+          <button class="btn" id="add-pin-center-btn" style="flex:1;">🎯 En el centro</button>
         </div>
-        <input type="range" id="img-opacity" min="0" max="100" value="75" />
-
-        <div class="row-between">
-          <span>Escala general</span>
-          <span id="img-scale-val">100%</span>
-        </div>
-        <input type="range" id="img-scale" min="15" max="350" value="100" />
-
-        <div class="row-between">
-          <span>Proporción Ancho (X) / Alto (Y)</span>
+        <div class="pin-list" id="pin-list">
+          <p class="note">Todavía no hay puntos guardados.</p>
         </div>
         <div class="row">
-          <input type="range" id="img-scalex" min="40" max="200" value="100" title="Ancho X" />
-          <input type="range" id="img-scaley" min="40" max="200" value="100" title="Alto Y" />
+          <button class="btn" id="export-json-btn" style="flex:1;">💾 Backup JSON</button>
+          <button class="btn" id="import-json-btn" style="flex:1;">📂 Restaurar JSON</button>
+          <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
         </div>
-
-        <div class="row-between">
-          <span>Rotación</span>
-          <span id="img-rot-val">0°</span>
-        </div>
-        <input type="range" id="img-rotation" min="-180" max="180" value="0" />
-
-        <label class="section-title" style="margin-top:2px;">Ajuste fino de posición</label>
-        <div class="nudge-grid">
-          <div></div>
-          <button class="btn" id="nudge-n">▲</button>
-          <div></div>
-          <button class="btn" id="nudge-w">◀</button>
-          <button class="btn" id="img-recenter" title="Centrar en pantalla">◎</button>
-          <button class="btn" id="nudge-e">▶</button>
-          <div></div>
-          <button class="btn" id="nudge-s">▼</button>
-          <div></div>
-        </div>
-
-        <button class="btn danger" id="img-remove" style="margin-top:4px;">Quitar plano propio</button>
       </div>
     </div>
 
-    <!-- TAB 4: HERRAMIENTAS -->
+    <!-- TAB 4: PLANO PROPIO, MEDIDOR Y WMS EXTERNO -->
     <div id="tab-tools" class="tab-content">
       <div class="control-group">
-        <label class="section-title">Medidor de distancias y chincheta</label>
+        <label class="section-title">Medidor de distancias</label>
         <div class="row">
           <button class="btn" id="measure-btn" style="flex:1;">📏 Medir distancia</button>
           <button class="btn" id="clear-measure-btn">Limpiar</button>
         </div>
         <p class="note" id="measure-output">
-          Activa "Medir distancia" y pulsa puntos en el mapa. Haz <strong>clic derecho</strong> (o mantén pulsado en móvil) para poner una chincheta y copiar coordenadas.
+          Activa "Medir distancia" y pulsa puntos en el mapa. En PC puedes hacer clic derecho en cualquier sitio para sacar coordenadas o guardar punto.
         </p>
       </div>
 
       <div class="control-group">
+        <label class="section-title">Superponer plano antiguo propio (JPG / PNG / WebP)</label>
+        <input type="file" id="custom-file" accept="image/*" />
+        <p class="note">
+          Encaja hojas de Fontán (1845), planos militares (s. XVII–XIX) de Defensa o cartas náuticas antiguas sobre el satélite actual.
+        </p>
+
+        <div id="custom-image-controls">
+          <label class="check-item">
+            <input type="checkbox" id="img-in-swipe" />
+            Incluir el plano propio en la cortinilla
+          </label>
+          <div class="row-between">
+            <span>Opacidad</span>
+            <span id="img-op-val">75%</span>
+          </div>
+          <input type="range" id="img-opacity" min="0" max="100" value="75" />
+
+          <div class="row-between">
+            <span>Escala general</span>
+            <span id="img-scale-val">100%</span>
+          </div>
+          <input type="range" id="img-scale" min="15" max="350" value="100" />
+
+          <div class="row-between">
+            <span>Proporción Ancho (X) / Alto (Y)</span>
+          </div>
+          <div class="row">
+            <input type="range" id="img-scalex" min="40" max="200" value="100" title="Ancho X" />
+            <input type="range" id="img-scaley" min="40" max="200" value="100" title="Alto Y" />
+          </div>
+
+          <div class="row-between">
+            <span>Rotación</span>
+            <span id="img-rot-val">0°</span>
+          </div>
+          <input type="range" id="img-rotation" min="-180" max="180" value="0" />
+
+          <label class="section-title" style="margin-top:2px;">Ajuste fino de posición</label>
+          <div class="nudge-grid">
+            <div></div>
+            <button class="btn" id="nudge-n">▲</button>
+            <div></div>
+            <button class="btn" id="nudge-w">◀</button>
+            <button class="btn" id="img-recenter" title="Centrar en pantalla">◎</button>
+            <button class="btn" id="nudge-e">▶</button>
+            <div></div>
+            <button class="btn" id="nudge-s">▼</button>
+            <div></div>
+          </div>
+          <button class="btn danger" id="img-remove" style="margin-top:4px;">Quitar plano propio</button>
+        </div>
+      </div>
+
+      <div class="control-group">
         <label class="section-title">Añadir servicio WMS personalizado</label>
-        <input type="text" id="wms-name" placeholder="Nombre (ej. Patrimonio Autonómico)" />
+        <input type="text" id="wms-name" placeholder="Nombre (ej. Patrimonio / Mapa antiguo)" />
         <input type="text" id="wms-url" placeholder="URL WMS (https://...)" />
         <input type="text" id="wms-layers" placeholder="Nombre de capa (layers=...)" />
         <div class="row">
           <button class="btn primary" id="add-wms-base-btn" style="flex:1;">+ Como capa base</button>
           <button class="btn" id="add-wms-ov-btn" style="flex:1;">+ Como overlay</button>
         </div>
-        <p class="note">
-          Puedes añadir cualquier WMS de patrimonio, vuelos locales o cartografía portuguesa/autonómica al vuelo.
-        </p>
       </div>
     </div>
 
   </div>
 </aside>
 
-<div class="status-bar" id="status-bar">Listo · Clic derecho para chincheta y enlaces rápidos</div>
+<!-- MODAL GUARDAR PUNTO -->
+<div id="pin-modal-backdrop">
+  <div id="pin-modal">
+    <div class="row-between">
+      <strong style="font-size:14px;">📌 Guardar punto</strong>
+      <button class="btn btn-sm" id="pin-modal-close">✕</button>
+    </div>
+    <div class="note" id="pin-modal-coords"></div>
+    <div class="row" id="pin-source-switch">
+      <button class="btn btn-sm" id="pin-src-center" style="flex:1;">🎯 Centro del mapa</button>
+      <button class="btn btn-sm" id="pin-src-gps" style="flex:1;">📍 Mi GPS actual</button>
+    </div>
+    <input type="text" id="pin-title-input" placeholder="Nombre (ej. Muro viejo 1956, cruce...)" />
+    <textarea id="pin-note-input" rows="2" placeholder="Nota opcional..."></textarea>
+    <div>
+      <label class="section-title" style="margin-bottom:5px;">Color del marcador</label>
+      <div class="color-row" id="pin-colors">
+        <button class="color-chip selected" data-color="#38bdf8" style="background:#38bdf8;"></button>
+        <button class="color-chip" data-color="#f59e0b" style="background:#f59e0b;"></button>
+        <button class="color-chip" data-color="#ef4444" style="background:#ef4444;"></button>
+        <button class="color-chip" data-color="#34d399" style="background:#34d399;"></button>
+        <button class="color-chip" data-color="#c084fc" style="background:#c084fc;"></button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="pin-modal-cancel" style="flex:1;">Cancelar</button>
+      <button class="btn primary" id="pin-modal-save" style="flex:1;">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar" id="status-bar">Listo · Usa 📌 para guardar puntos o 📍 para GPS en vivo</div>
 
 <script>
   // ==========================================================
@@ -584,7 +914,7 @@
         {
           id: 'dare_roman',
           short: 'Imperio Romano (DARE)',
-          name: 'Imperio Romano · Vías, ciudades y provincias (DARE)',
+          name: 'Imperio Romano · Vías, ciudades y provincias (DARE · s. I–IV)',
           type: 'xyz',
           url: 'https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png',
           maxNativeZoom: 11,
@@ -597,12 +927,15 @@
       layers: [
         {
           id: 'fontan',
-          short: 'Fontán 1845',
-          name: 'Carta Xeométrica Domingo Fontán (1845 · Galicia)',
+          short: 'Fontán 1845 (WMS)',
+          name: 'Carta Xeométrica Domingo Fontán (1845 · WMS Xunta)',
           type: 'wms',
           url: 'https://ideg.xunta.gal/servizos/services/Raster/Mapa_Fontan/MapServer/WMSServer?',
           layers: '0',
+          version: '1.3.0',
           format: 'image/png',
+          transparent: true,
+          fallbackPortal: 'https://mapas.xunta.gal/visores/historico/',
           attribution: '© Xunta de Galicia / IDEG'
         },
         {
@@ -638,8 +971,18 @@
       ]
     },
     {
-      label: '✈️ Vuelos Aéreos Históricos (1956 – 2014)',
+      label: '✈️ Vuelos Aéreos Históricos (1945 – 2014)',
       layers: [
+        {
+          id: 'ams_a',
+          short: 'Vuelo 1945–46',
+          name: 'Vuelo Americano Serie A (1945–1946 · cobertura parcial)',
+          type: 'wms',
+          url: 'https://www.ign.es/wms/pnoa-historico?',
+          layers: 'AMS_1945-1946',
+          format: 'image/jpeg',
+          attribution: '© IGN PNOA Histórico'
+        },
         {
           id: 'ams_b',
           short: 'Vuelo 1956–57',
@@ -667,6 +1010,16 @@
           type: 'wms',
           url: 'https://www.ign.es/wms/pnoa-historico?',
           layers: 'Nacional_1980-1986',
+          format: 'image/jpeg',
+          attribution: '© IGN PNOA Histórico'
+        },
+        {
+          id: 'costas',
+          short: 'Vuelo Costas 89–91',
+          name: 'Vuelo de Costas (1989–1991 · litoral y rías)',
+          type: 'wms',
+          url: 'https://www.ign.es/wms/pnoa-historico?',
+          layers: 'Costas_1989-1991',
           format: 'image/jpeg',
           attribution: '© IGN PNOA Histórico'
         },
@@ -701,12 +1054,12 @@
       ]
     },
     {
-      label: '🛰️ Actual, Topográfico y Relieve',
+      label: '🛰️ Actual, Topográfico y Relieve LiDAR',
       layers: [
         {
           id: 'pnoa',
           short: 'PNOA Actual',
-          name: 'PNOA Máxima Actualidad (IGN)',
+          name: 'PNOA Máxima Actualidad (IGN España)',
           type: 'wms',
           url: 'https://www.ign.es/wms-inspire/pnoa-ma?',
           layers: 'OI.OrthoimageCoverage',
@@ -716,7 +1069,7 @@
         {
           id: 'google_sat',
           short: 'Google Satélite',
-          name: 'Google Satélite (Alta resolución)',
+          name: 'Google Satélite (España y Portugal continuo)',
           type: 'xyz',
           url: 'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
           attribution: '© Google'
@@ -732,15 +1085,25 @@
         {
           id: 'esri_sat',
           short: 'ESRI Satélite',
-          name: 'ESRI World Imagery (Satélite alternativo)',
+          name: 'ESRI World Imagery (España y Portugal)',
           type: 'xyz',
           url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
           attribution: '© Esri'
         },
         {
+          id: 'ign_mdt',
+          short: 'Relieve LiDAR IGN',
+          name: 'Relieve LiDAR Oficial IGN (MDT · alta precisión)',
+          type: 'wms',
+          url: 'https://servicios.idee.es/wms-inspire/mdt?',
+          layers: 'EL.ElevationGridCoverage',
+          format: 'image/png',
+          attribution: '© IGN / IDEE MDT'
+        },
+        {
           id: 'hillshade_base',
-          short: 'Relieve LiDAR',
-          name: 'Relieve Sombreado puro (Hillshade)',
+          short: 'Relieve ESRI',
+          name: 'Relieve Sombreado ESRI (Hillshade global)',
           type: 'xyz',
           url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
           attribution: '© Esri Elevation'
@@ -781,7 +1144,7 @@
   }
 
   // ==========================================================
-  // 2. INICIALIZACIÓN DEL MAPA Y PANES ORDENADOS
+  // 2. INICIALIZACIÓN DEL MAPA, ESCALA Y PANES ORDENADOS
   // ==========================================================
   const map = L.map('map', {
     center: [41.936, -8.836],
@@ -789,7 +1152,10 @@
     zoomControl: true
   });
 
-  // Orden estricto de capas para que la cortinilla nunca tape overlays ni marcadores
+  // Barra de escala métrica
+  L.control.scale({ imperial: false, metric: true, position: 'bottomleft', maxWidth: 130 }).addTo(map);
+
+  // Panes ordenados para que la cortinilla nunca tape overlays ni pines
   const leftPane = map.createPane('leftPane'); leftPane.style.zIndex = 200;
   const rightPane = map.createPane('rightPane'); rightPane.style.zIndex = 210;
   const customImgPane = map.createPane('customImgPane'); customImgPane.style.zIndex = 220;
@@ -799,7 +1165,6 @@
   const wmsOverlayPane = map.createPane('wmsOverlayPane'); wmsOverlayPane.style.zIndex = 250;
   const labelsPane = map.createPane('labelsPane'); labelsPane.style.zIndex = 260;
 
-  // En móvil, empezar con el panel plegado para ver el mapa completo
   const sidebar = document.getElementById('sidebar');
   if (window.innerWidth < 768) {
     sidebar.classList.add('collapsed');
@@ -817,6 +1182,34 @@
     history.replaceState(null, '', `#${map.getZoom()}/${c.lat.toFixed(5)}/${c.lng.toFixed(5)}`);
   });
 
+  // Aviso inteligente si un servidor WMS (como Fontán Xunta) rechaza teselas
+  const wmsAlert = document.getElementById('wms-alert');
+  const wmsAlertText = document.getElementById('wms-alert-text');
+  const wmsAlertActions = document.getElementById('wms-alert-actions');
+  document.getElementById('wms-alert-close').addEventListener('click', () => {
+    wmsAlert.style.display = 'none';
+  });
+
+  function showWmsFailure(cfg) {
+    if (cfg.id === 'fontan') {
+      wmsAlertText.innerHTML = '<strong>Carta de Fontán (1845):</strong> el servidor WMS directo de la Xunta no está respondiendo en este momento (suele restringir acceso externo o cambiar de ruta).';
+      wmsAlertActions.innerHTML = `
+        <button class="btn btn-sm warn" id="alert-open-xunta">Abrir en Visor Xunta ↗</button>
+        <button class="btn btn-sm" id="alert-go-custom">Cargar imagen en Plano propio</button>
+      `;
+      document.getElementById('alert-open-xunta').onclick = () => window.open(cfg.fallbackPortal, '_blank');
+      document.getElementById('alert-go-custom').onclick = () => {
+        wmsAlert.style.display = 'none';
+        sidebar.classList.remove('collapsed');
+        document.querySelector('[data-tab="tab-tools"]').click();
+      };
+    } else {
+      wmsAlertText.innerHTML = `<strong>${cfg.short}:</strong> el servidor WMS está devolviendo errores de carga en esta zona o nivel de zoom.`;
+      wmsAlertActions.innerHTML = '';
+    }
+    wmsAlert.style.display = 'flex';
+  }
+
   function buildLayer(cfg, paneName) {
     const common = {
       pane: paneName,
@@ -824,15 +1217,32 @@
       maxZoom: 20,
       maxNativeZoom: cfg.maxNativeZoom || 19
     };
+    let layer;
     if (cfg.type === 'wms') {
-      return L.tileLayer.wms(cfg.url, {
+      layer = L.tileLayer.wms(cfg.url, {
         ...common,
         layers: cfg.layers,
         format: cfg.format || 'image/png',
-        transparent: cfg.transparent || false
+        transparent: cfg.transparent || false,
+        version: cfg.version || '1.1.1'
       });
+    } else {
+      layer = L.tileLayer(cfg.url, common);
     }
-    return L.tileLayer(cfg.url, common);
+
+    let errCount = 0;
+    let alerted = false;
+    layer.on('tileerror', () => {
+      errCount++;
+      if (errCount >= 3 && !alerted) {
+        alerted = true;
+        showWmsFailure(cfg);
+      }
+    });
+    layer.on('tileload', () => {
+      errCount = 0;
+    });
+    return layer;
   }
 
   // Poblar selectores
@@ -847,9 +1257,7 @@
       LAYER_GROUPS.forEach(group => {
         const og = document.createElement('optgroup');
         og.label = group.label;
-        group.layers.forEach(l => {
-          og.appendChild(new Option(l.name, l.id));
-        });
+        group.layers.forEach(l => og.appendChild(new Option(l.name, l.id)));
         sel.appendChild(og);
       });
     });
@@ -870,7 +1278,7 @@
   updatePills();
 
   // ==========================================================
-  // 3. CORTINILLA DESLIZABLE (TÁCTIL + PC, SOBRE EL PANE COMPLETO)
+  // 3. CORTINILLA DESLIZABLE (TÁCTIL + PC)
   // ==========================================================
   let swipePct = 0.5;
   let useSwipe = true;
@@ -916,12 +1324,12 @@
   map.on('move zoom zoomend resize', updateSwipeClip);
   setTimeout(updateSwipeClip, 200);
 
-  // Cambio de capas izquierda/derecha
   const statusBar = document.getElementById('status-bar');
 
   function setLeftLayer(id) {
     const cfg = allLayersFlat().find(l => l.id === id);
     if (!cfg) return;
+    wmsAlert.style.display = 'none';
     map.removeLayer(leftLayer);
     leftLayer = buildLayer(cfg, 'leftPane').addTo(map);
     updatePills();
@@ -930,6 +1338,7 @@
   function setRightLayer(id) {
     const cfg = allLayersFlat().find(l => l.id === id);
     if (!cfg) return;
+    wmsAlert.style.display = 'none';
     const op = document.getElementById('opacity-slider').value / 100;
     map.removeLayer(rightLayer);
     rightLayer = buildLayer(cfg, 'rightPane').addTo(map);
@@ -937,7 +1346,9 @@
     updatePills();
     updateSwipeClip();
     if (cfg.id === 'dare_roman' && map.getZoom() > 11) {
-      statusBar.textContent = 'Mapa Romano (DARE): detalle óptimo hasta zoom 11 (aléjate un poco para ver vías y ciudades).';
+      statusBar.textContent = 'Mapa Romano (DARE): detalle óptimo hasta zoom 11 (aléjate un poco).';
+    } else if (cfg.id === 'ams_a') {
+      statusBar.textContent = 'Vuelo 1945–46 (Serie A): solo cubre algunas zonas de España.';
     }
   }
 
@@ -965,11 +1376,14 @@
   });
 
   // ==========================================================
-  // 4. OVERLAYS WMS / XYZ INDEPENDIENTES
+  // 4. OVERLAYS WMS / XYZ INDEPENDIENTES (INCLUYE LiDAR MDT IGN)
   // ==========================================================
   const overlays = {
     catastro: L.tileLayer.wms('https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx?', {
       pane: 'wmsOverlayPane', layers: 'Catastro', format: 'image/png', transparent: true, opacity: 0.88, maxZoom: 20
+    }),
+    mdtIgn: L.tileLayer.wms('https://servicios.idee.es/wms-inspire/mdt?', {
+      pane: 'hillshadePane', layers: 'EL.ElevationGridCoverage', format: 'image/png', transparent: true, opacity: 0.65, maxZoom: 20
     }),
     hillshade: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
       pane: 'hillshadePane', opacity: 0.65, maxZoom: 20
@@ -998,6 +1412,7 @@
     });
   }
   bindOverlay('ov-catastro', 'catastro');
+  bindOverlay('ov-mdt-ign', 'mdtIgn');
   bindOverlay('ov-hillshade', 'hillshade');
   bindOverlay('ov-labels', 'labels');
   bindOverlay('ov-natura', 'natura');
@@ -1006,7 +1421,546 @@
   bindOverlay('ov-trails', 'trails');
 
   // ==========================================================
-  // 5. CAPA EN VIVO DE VÍAS ROMANAS, YACIMIENTOS Y BIC (OVERPASS)
+  // 5. CRUCETA CENTRAL CON COORDENADAS EN VIVO
+  // ==========================================================
+  let crosshairOn = false;
+  const crosshairEl = document.getElementById('crosshair');
+  const quickChBtn = document.getElementById('quick-crosshair');
+  const toggleChBtn = document.getElementById('toggle-ch-btn');
+
+  function setCrosshair(state) {
+    crosshairOn = state;
+    crosshairEl.style.display = crosshairOn ? 'block' : 'none';
+    quickChBtn.classList.toggle('active', crosshairOn);
+    toggleChBtn.classList.toggle('active', crosshairOn);
+    if (crosshairOn) {
+      const c = map.getCenter();
+      statusBar.textContent = `🎯 Centro: ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
+    } else {
+      statusBar.textContent = 'Cruceta desactivada.';
+    }
+  }
+  quickChBtn.addEventListener('click', () => setCrosshair(!crosshairOn));
+  toggleChBtn.addEventListener('click', () => setCrosshair(!crosshairOn));
+
+  map.on('move', () => {
+    if (crosshairOn) {
+      const c = map.getCenter();
+      statusBar.textContent = `🎯 Centro: ${c.lat.toFixed(6)}, ${c.lng.toFixed(6)}`;
+    }
+  });
+
+  // ==========================================================
+  // 6. SEGUIMIENTO GPS CONTINUO + RASTRO (TRACK) + GPX
+  // ==========================================================
+  const STORAGE_TRACK_KEY = 'cronomapa_track_v1';
+  const STORAGE_PINS_KEY = 'cronomapa_pins_v1';
+
+  let watchId = null;
+  let lastGps = null; // { lat, lng, acc, ele }
+  let recordingTrack = false;
+  let trackPoints = [];
+  let gpsMarker = null;
+  let gpsAccCircle = null;
+  const trackLine = L.polyline([], { color: '#34d399', weight: 4, opacity: 0.92 }).addTo(map);
+
+  const quickGpsBtn = document.getElementById('quick-gps');
+  const gpsWatchBtn = document.getElementById('gps-watch-btn');
+  const trackRecBtn = document.getElementById('track-rec-btn');
+  const gpsStateBadge = document.getElementById('gps-state-badge');
+  const trackDistEl = document.getElementById('track-dist');
+  const trackPtsEl = document.getElementById('track-pts');
+  const gpsAccEl = document.getElementById('gps-acc');
+
+  function calcTrackDistance(pts) {
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      total += L.latLng(pts[i - 1].lat, pts[i - 1].lng).distanceTo(L.latLng(pts[i].lat, pts[i].lng));
+    }
+    return total;
+  }
+
+  function updateTrackUI() {
+    trackLine.setLatLngs(trackPoints.map(p => [p.lat, p.lng]));
+    const dist = calcTrackDistance(trackPoints);
+    trackDistEl.textContent = dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m';
+    trackPtsEl.textContent = String(trackPoints.length);
+    try { localStorage.setItem(STORAGE_TRACK_KEY, JSON.stringify(trackPoints)); } catch {}
+  }
+
+  // Restaurar rastro guardado si Safari recargó la pestaña
+  try {
+    const savedTrack = JSON.parse(localStorage.getItem(STORAGE_TRACK_KEY) || '[]');
+    if (Array.isArray(savedTrack) && savedTrack.length) {
+      trackPoints = savedTrack;
+      updateTrackUI();
+    }
+  } catch {}
+
+  function startGpsWatch(centerNow = true) {
+    if (!navigator.geolocation) {
+      statusBar.textContent = 'GPS no disponible en este navegador.';
+      return;
+    }
+    if (watchId !== null) {
+      if (centerNow && lastGps) map.setView([lastGps.lat, lastGps.lng], Math.max(map.getZoom(), 17));
+      return;
+    }
+    statusBar.textContent = 'Iniciando seguimiento GPS en vivo...';
+    gpsStateBadge.textContent = 'Buscando...';
+
+    watchId = navigator.geolocation.watchPosition(pos => {
+      const { latitude: lat, longitude: lng, accuracy: acc, altitude: ele } = pos.coords;
+      const firstFix = !lastGps;
+      lastGps = { lat, lng, acc, ele };
+
+      gpsAccEl.textContent = `±${Math.round(acc)} m`;
+      gpsStateBadge.textContent = recordingTrack ? 'Grabando' : 'Activo';
+      quickGpsBtn.classList.add('active');
+      gpsWatchBtn.textContent = '⏹️ Parar GPS vivo';
+      gpsWatchBtn.classList.add('active');
+
+      if (!gpsAccCircle) {
+        gpsAccCircle = L.circle([lat, lng], {
+          radius: acc, color: '#38bdf8', weight: 1, fillOpacity: 0.12
+        }).addTo(map);
+      } else {
+        gpsAccCircle.setLatLng([lat, lng]).setRadius(acc);
+      }
+
+      if (!gpsMarker) {
+        gpsMarker = L.circleMarker([lat, lng], {
+          radius: 8, color: '#fff', fillColor: '#38bdf8', fillOpacity: 1, weight: 2.5
+        }).addTo(map).bindPopup('<b>Tu posición GPS en vivo</b>');
+      } else {
+        gpsMarker.setLatLng([lat, lng]);
+      }
+
+      if (firstFix || document.getElementById('gps-autofollow').checked) {
+        map.setView([lat, lng], firstFix ? Math.max(map.getZoom(), 17) : map.getZoom());
+      }
+
+      // Registrar punto en el rastro si estamos grabando (filtro anti-ruido ≥ 3 m y precisión ≤ 60 m)
+      if (recordingTrack && acc <= 60) {
+        const lastPt = trackPoints[trackPoints.length - 1];
+        const moved = !lastPt || L.latLng(lastPt.lat, lastPt.lng).distanceTo(L.latLng(lat, lng)) >= 3;
+        if (moved) {
+          trackPoints.push({ lat, lng, ele: ele || null, time: new Date().toISOString() });
+          updateTrackUI();
+        }
+      }
+
+      if (!crosshairOn) {
+        statusBar.textContent = `GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)} (±${Math.round(acc)} m)`;
+      }
+    }, () => {
+      statusBar.textContent = 'GPS bloqueado (en móvil requiere HTTPS y permiso de ubicación).';
+      stopGpsWatch();
+    }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+  }
+
+  function stopGpsWatch() {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+    recordingTrack = false;
+    quickGpsBtn.classList.remove('active', 'recording');
+    gpsWatchBtn.textContent = '📍 Activar GPS vivo';
+    gpsWatchBtn.classList.remove('active');
+    trackRecBtn.textContent = '⏺️ Grabar rastro';
+    trackRecBtn.classList.remove('danger');
+    gpsStateBadge.textContent = 'Inactivo';
+  }
+
+  quickGpsBtn.addEventListener('click', () => {
+    if (watchId === null) startGpsWatch(true);
+    else if (lastGps) map.setView([lastGps.lat, lastGps.lng], Math.max(map.getZoom(), 17));
+  });
+
+  gpsWatchBtn.addEventListener('click', () => {
+    if (watchId === null) startGpsWatch(true);
+    else stopGpsWatch();
+  });
+
+  trackRecBtn.addEventListener('click', () => {
+    recordingTrack = !recordingTrack;
+    if (recordingTrack) {
+      startGpsWatch(true);
+      trackRecBtn.textContent = '⏸️ Pausar rastro';
+      trackRecBtn.classList.add('danger');
+      quickGpsBtn.classList.add('recording');
+      gpsStateBadge.textContent = 'Grabando';
+      statusBar.textContent = 'Grabando recorrido GPS (se guarda en el móvil)...';
+    } else {
+      trackRecBtn.textContent = '⏺️ Reanudar rastro';
+      trackRecBtn.classList.remove('danger');
+      quickGpsBtn.classList.remove('recording');
+      gpsStateBadge.textContent = watchId !== null ? 'Activo' : 'Pausado';
+      statusBar.textContent = 'Grabación pausada.';
+    }
+  });
+
+  document.getElementById('clear-track-btn').addEventListener('click', () => {
+    if (!trackPoints.length) return;
+    if (!confirm('¿Borrar el recorrido grabado actualmente?')) return;
+    trackPoints = [];
+    updateTrackUI();
+    statusBar.textContent = 'Rastro GPS borrado.';
+  });
+
+  // Exportar GPX (incluye rastro + puntos guardados)
+  function escapeXml(str) {
+    return String(str || '').replace(/[<>&'"]/g, c => ({
+      '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+    }[c]));
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+  }
+
+  document.getElementById('export-gpx-btn').addEventListener('click', () => {
+    if (!trackPoints.length && !savedPins.length) {
+      statusBar.textContent = 'No hay ningún recorrido ni punto guardado para exportar.';
+      return;
+    }
+    const now = new Date();
+    const stamp = now.toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    let gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="CronoMapa" xmlns="http://www.topografix.com/GPX/1/1">\n`;
+    savedPins.forEach(p => {
+      gpx += `  <wpt lat="${p.lat}" lon="${p.lng}">\n    <name>${escapeXml(p.title)}</name>\n`;
+      if (p.note) gpx += `    <desc>${escapeXml(p.note)}</desc>\n`;
+      gpx += `    <time>${escapeXml(p.createdAt || now.toISOString())}</time>\n  </wpt>\n`;
+    });
+    if (trackPoints.length) {
+      gpx += `  <trk>\n    <name>Recorrido CronoMapa ${stamp}</name>\n    <trkseg>\n`;
+      trackPoints.forEach(pt => {
+        gpx += `      <trkpt lat="${pt.lat}" lon="${pt.lng}">`;
+        if (pt.ele != null) gpx += `<ele>${pt.ele.toFixed(1)}</ele>`;
+        if (pt.time) gpx += `<time>${pt.time}</time>`;
+        gpx += `</trkpt>\n`;
+      });
+      gpx += `    </trkseg>\n  </trk>\n`;
+    }
+    gpx += `</gpx>`;
+    downloadFile(`cronomapa-${stamp}.gpx`, gpx, 'application/gpx+xml');
+    statusBar.textContent = `GPX exportado (${savedPins.length} puntos, ${trackPoints.length} pts de rastro).`;
+  });
+
+  // Importar GPX (tracks, rutas, waypoints — ideal para vías romanas en GPX)
+  const importedGpxGroup = L.featureGroup().addTo(map);
+  const clearImportGpxBtn = document.getElementById('clear-import-gpx-btn');
+
+  document.getElementById('import-gpx-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const xmlText = await file.text();
+      const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      let count = 0;
+
+      // Tracks (<trkseg>)
+      doc.querySelectorAll('trkseg').forEach(seg => {
+        const coords = [];
+        seg.querySelectorAll('trkpt').forEach(pt => {
+          const lat = parseFloat(pt.getAttribute('lat'));
+          const lon = parseFloat(pt.getAttribute('lon'));
+          if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
+        });
+        if (coords.length > 1) {
+          count++;
+          const trkName = seg.closest('trk')?.querySelector('name')?.textContent || file.name;
+          L.polyline(coords, { color: '#f59e0b', weight: 4, opacity: 0.92 })
+            .bindPopup(`<b>Ruta GPX:</b> ${escapeXml(trkName)}`).addTo(importedGpxGroup);
+        }
+      });
+
+      // Routes (<rte>)
+      doc.querySelectorAll('rte').forEach(rte => {
+        const coords = [];
+        rte.querySelectorAll('rtept').forEach(pt => {
+          const lat = parseFloat(pt.getAttribute('lat'));
+          const lon = parseFloat(pt.getAttribute('lon'));
+          if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
+        });
+        if (coords.length > 1) {
+          count++;
+          const rteName = rte.querySelector('name')?.textContent || file.name;
+          L.polyline(coords, { color: '#fb923c', weight: 3.5, dashArray: '8,6' })
+            .bindPopup(`<b>Ruta GPX:</b> ${escapeXml(rteName)}`).addTo(importedGpxGroup);
+        }
+      });
+
+      // Waypoints (<wpt>)
+      doc.querySelectorAll('wpt').forEach(wpt => {
+        const lat = parseFloat(wpt.getAttribute('lat'));
+        const lon = parseFloat(wpt.getAttribute('lon'));
+        if (isNaN(lat) || isNaN(lon)) return;
+        count++;
+        const name = wpt.querySelector('name')?.textContent || 'Punto GPX';
+        const desc = wpt.querySelector('desc')?.textContent || '';
+        L.circleMarker([lat, lon], {
+          radius: 6.5, color: '#0f141b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.95
+        }).bindPopup(`<b>${escapeXml(name)}</b>${desc ? '<br>' + escapeXml(desc) : ''}`).addTo(importedGpxGroup);
+      });
+
+      if (count > 0) {
+        map.fitBounds(importedGpxGroup.getBounds().pad(0.15));
+        clearImportGpxBtn.style.display = 'inline-block';
+        statusBar.textContent = `GPX importado: ${count} elementos cargados en el mapa.`;
+      } else {
+        statusBar.textContent = 'No se encontraron tracks ni waypoints válidos en ese archivo GPX.';
+      }
+    } catch {
+      statusBar.textContent = 'Error leyendo el archivo GPX.';
+    }
+    e.target.value = '';
+  });
+
+  clearImportGpxBtn.addEventListener('click', () => {
+    importedGpxGroup.clearLayers();
+    clearImportGpxBtn.style.display = 'none';
+    statusBar.textContent = 'GPX importado eliminado del mapa.';
+  });
+
+  // ==========================================================
+  // 7. PUNTOS GUARDADOS PERSISTENTES (LOCALSTORAGE + MODAL IPHONE)
+  // ==========================================================
+  let savedPins = [];
+  const savedPinsGroup = L.layerGroup().addTo(map);
+  const pinListEl = document.getElementById('pin-list');
+  const pinsCountEl = document.getElementById('pins-count');
+
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_PINS_KEY) || '[]');
+    if (Array.isArray(raw)) savedPins = raw;
+  } catch {}
+
+  function persistPins() {
+    try { localStorage.setItem(STORAGE_PINS_KEY, JSON.stringify(savedPins)); } catch {}
+  }
+
+  function renderSavedPins() {
+    savedPinsGroup.clearLayers();
+    pinsCountEl.textContent = String(savedPins.length);
+    if (!savedPins.length) {
+      pinListEl.innerHTML = '<p class="note">Todavía no hay puntos guardados.</p>';
+      return;
+    }
+    pinListEl.innerHTML = '';
+    savedPins.forEach(pin => {
+      const m = L.circleMarker([pin.lat, pin.lng], {
+        radius: 8, color: '#fff', weight: 2, fillColor: pin.color || '#38bdf8', fillOpacity: 0.95
+      }).addTo(savedPinsGroup);
+
+      const popupEl = document.createElement('div');
+      popupEl.innerHTML = `
+        <div style="border-left:3px solid ${pin.color || '#38bdf8'};padding-left:8px;">
+          <div style="font-weight:700;font-size:13px;">${escapeXml(pin.title)}</div>
+          ${pin.note ? `<div style="margin:3px 0;color:#cbd5e1;">${escapeXml(pin.note)}</div>` : ''}
+          <div style="font-size:11px;color:#93a4b8;margin-top:3px;">${pin.lat.toFixed(6)}, ${pin.lng.toFixed(6)}</div>
+          <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="https://maps.google.com/?q=${pin.lat},${pin.lng}" target="_blank">Google Maps ↗</a>
+            <a href="https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?latitud=${pin.lat}&longitud=${pin.lng}" target="_blank">Catastro ↗</a>
+          </div>
+          <div style="margin-top:6px;display:flex;gap:6px;">
+            <button class="btn btn-sm" data-act="copy">Copiar</button>
+            <button class="btn btn-sm danger" data-act="del">Eliminar</button>
+          </div>
+        </div>
+      `;
+      popupEl.querySelector('[data-act="copy"]').onclick = () => {
+        navigator.clipboard?.writeText(`${pin.lat.toFixed(6)}, ${pin.lng.toFixed(6)}`);
+        statusBar.textContent = 'Coordenadas del punto copiadas.';
+      };
+      popupEl.querySelector('[data-act="del"]').onclick = () => deletePin(pin.id);
+      m.bindPopup(popupEl);
+
+      // Fila en la lista
+      const row = document.createElement('div');
+      row.className = 'pin-item';
+      row.innerHTML = `
+        <div class="pin-meta">
+          <div class="pin-title"><span class="dot" style="background:${pin.color || '#38bdf8'};"></span>${escapeXml(pin.title)}</div>
+          <div class="pin-sub">${pin.note ? escapeXml(pin.note) + ' · ' : ''}${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" title="Ir al punto">Ir</button>
+          <button class="btn btn-sm danger" title="Borrar">✕</button>
+        </div>
+      `;
+      row.querySelectorAll('button')[0].onclick = () => {
+        map.setView([pin.lat, pin.lng], Math.max(map.getZoom(), 17));
+        m.openPopup();
+        if (window.innerWidth < 768) sidebar.classList.add('collapsed');
+      };
+      row.querySelectorAll('button')[1].onclick = () => deletePin(pin.id);
+      pinListEl.appendChild(row);
+    });
+  }
+
+  function deletePin(id) {
+    savedPins = savedPins.filter(p => p.id !== id);
+    persistPins();
+    renderSavedPins();
+    statusBar.textContent = 'Punto eliminado.';
+  }
+
+  // Modal guardar punto
+  const pinBackdrop = document.getElementById('pin-modal-backdrop');
+  const pinCoordsLabel = document.getElementById('pin-modal-coords');
+  const pinTitleInput = document.getElementById('pin-title-input');
+  const pinNoteInput = document.getElementById('pin-note-input');
+  const pinSrcCenterBtn = document.getElementById('pin-src-center');
+  const pinSrcGpsBtn = document.getElementById('pin-src-gps');
+  let draftPinCoords = null;
+  let draftPinColor = '#38bdf8';
+
+  document.querySelectorAll('#pin-colors .color-chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('#pin-colors .color-chip').forEach(x => x.classList.remove('selected'));
+      ch.classList.add('selected');
+      draftPinColor = ch.dataset.color;
+    });
+  });
+
+  function setDraftCoords(lat, lng, label) {
+    draftPinCoords = { lat, lng };
+    pinCoordsLabel.textContent = `${label}: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  }
+
+  function openPinModal(mode, explicitLatLng) {
+    pinTitleInput.value = '';
+    pinNoteInput.value = '';
+    pinSrcCenterBtn.classList.remove('active');
+    pinSrcGpsBtn.classList.remove('active');
+
+    if (explicitLatLng) {
+      setDraftCoords(explicitLatLng.lat, explicitLatLng.lng, 'Punto seleccionado');
+    } else if (mode === 'gps' && lastGps) {
+      pinSrcGpsBtn.classList.add('active');
+      setDraftCoords(lastGps.lat, lastGps.lng, `Tu GPS (±${Math.round(lastGps.acc)} m)`);
+    } else {
+      const c = map.getCenter();
+      pinSrcCenterBtn.classList.add('active');
+      setDraftCoords(c.lat, c.lng, 'Centro del mapa');
+      if (mode === 'gps' && !lastGps) {
+        statusBar.textContent = 'GPS aún sin señal: usando el centro del mapa (activa 📍 primero para GPS exacto).';
+      }
+    }
+    pinBackdrop.style.display = 'flex';
+    setTimeout(() => pinTitleInput.focus(), 60);
+  }
+
+  pinSrcCenterBtn.addEventListener('click', () => {
+    pinSrcCenterBtn.classList.add('active');
+    pinSrcGpsBtn.classList.remove('active');
+    const c = map.getCenter();
+    setDraftCoords(c.lat, c.lng, 'Centro del mapa');
+  });
+  pinSrcGpsBtn.addEventListener('click', () => {
+    if (!lastGps) {
+      startGpsWatch(false);
+      pinCoordsLabel.textContent = 'Esperando señal GPS... (o usa Centro del mapa)';
+      return;
+    }
+    pinSrcGpsBtn.classList.add('active');
+    pinSrcCenterBtn.classList.remove('active');
+    setDraftCoords(lastGps.lat, lastGps.lng, `Tu GPS (±${Math.round(lastGps.acc)} m)`);
+  });
+
+  function closePinModal() { pinBackdrop.style.display = 'none'; }
+  document.getElementById('pin-modal-close').addEventListener('click', closePinModal);
+  document.getElementById('pin-modal-cancel').addEventListener('click', closePinModal);
+  pinBackdrop.addEventListener('click', e => { if (e.target === pinBackdrop) closePinModal(); });
+
+  document.getElementById('pin-modal-save').addEventListener('click', () => {
+    if (!draftPinCoords) return;
+    const title = pinTitleInput.value.trim() || `Punto ${savedPins.length + 1}`;
+    const note = pinNoteInput.value.trim();
+    savedPins.unshift({
+      id: 'pin_' + Date.now(),
+      lat: draftPinCoords.lat,
+      lng: draftPinCoords.lng,
+      title,
+      note,
+      color: draftPinColor,
+      createdAt: new Date().toISOString()
+    });
+    persistPins();
+    renderSavedPins();
+    closePinModal();
+    statusBar.textContent = `Punto "${title}" guardado en el dispositivo.`;
+  });
+
+  document.getElementById('quick-pin').addEventListener('click', () => openPinModal(lastGps ? 'gps' : 'center'));
+  document.getElementById('add-pin-gps-btn').addEventListener('click', () => openPinModal('gps'));
+  document.getElementById('add-pin-center-btn').addEventListener('click', () => openPinModal('center'));
+
+  // Backup / Restaurar JSON de puntos
+  document.getElementById('export-json-btn').addEventListener('click', () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadFile(`cronomapa-puntos-${stamp}.json`, JSON.stringify(savedPins, null, 2), 'application/json');
+    statusBar.textContent = 'Copia de seguridad JSON descargada.';
+  });
+  document.getElementById('import-json-btn').addEventListener('click', () => {
+    document.getElementById('import-json-file').click();
+  });
+  document.getElementById('import-json-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const arr = JSON.parse(await file.text());
+      if (Array.isArray(arr)) {
+        const existingIds = new Set(savedPins.map(p => p.id));
+        arr.forEach(p => {
+          if (typeof p.lat === 'number' && typeof p.lng === 'number' && !existingIds.has(p.id)) {
+            savedPins.push(p);
+          }
+        });
+        persistPins();
+        renderSavedPins();
+        statusBar.textContent = `Restaurados ${arr.length} puntos.`;
+      }
+    } catch {
+      statusBar.textContent = 'Archivo JSON no válido.';
+    }
+    e.target.value = '';
+  });
+
+  renderSavedPins();
+
+  // Clic derecho en PC (chincheta temporal + botón directo para guardarla)
+  let tempPinMarker = null;
+  map.on('contextmenu', e => {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+    if (tempPinMarker) map.removeLayer(tempPinMarker);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <b>${lat.toFixed(6)}, ${lng.toFixed(6)}</b><br>
+      <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank">Google Maps ↗</a> ·
+      <a href="https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?latitud=${lat}&longitud=${lng}" target="_blank">Catastro ↗</a>
+      <div style="margin-top:6px;"><button class="btn btn-sm primary" id="ctx-save-pin">📌 Guardar este punto</button></div>
+    `;
+    wrap.querySelector('#ctx-save-pin').onclick = () => {
+      map.closePopup();
+      openPinModal('explicit', { lat, lng });
+    };
+    tempPinMarker = L.marker([lat, lng]).addTo(map).bindPopup(wrap).openPopup();
+    navigator.clipboard?.writeText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+    statusBar.textContent = `Coordenadas copiadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  });
+
+  // ==========================================================
+  // 8. CAPA EN VIVO DE VÍAS ROMANAS, YACIMIENTOS Y BIC (OVERPASS)
   // ==========================================================
   const heritageGroups = {
     roman: L.layerGroup().addTo(map),
@@ -1018,13 +1972,12 @@
   let bufferRadius = 200;
 
   function syncHeritageVisibility() {
-    const mapChecks = [
+    [
       ['chk-roman', 'roman'],
       ['chk-archaeo', 'archaeo'],
       ['chk-bic', 'bic'],
       ['chk-minor', 'minor']
-    ];
-    mapChecks.forEach(([id, key]) => {
+    ].forEach(([id, key]) => {
       const checked = document.getElementById(id).checked;
       if (checked && !map.hasLayer(heritageGroups[key])) heritageGroups[key].addTo(map);
       if (!checked && map.hasLayer(heritageGroups[key])) map.removeLayer(heritageGroups[key]);
@@ -1038,21 +1991,21 @@
     const t = el.tags || {};
     const name = t.name || t['name:es'] || t['name:gl'] || categoryLabel;
     const rows = [];
-    if (t.site_type) rows.push(`<b>Tipo:</b> ${t.site_type}`);
-    if (t.historic) rows.push(`<b>Histórico:</b> ${t.historic}`);
+    if (t.site_type) rows.push(`<b>Tipo:</b> ${escapeXml(t.site_type)}`);
+    if (t.historic) rows.push(`<b>Histórico:</b> ${escapeXml(t.historic)}`);
     if (t['historic:civilization'] || t['historic:period']) {
-      rows.push(`<b>Época:</b> ${t['historic:civilization'] || ''} ${t['historic:period'] || ''}`);
+      rows.push(`<b>Época:</b> ${escapeXml(t['historic:civilization'] || '')} ${escapeXml(t['historic:period'] || '')}`);
     }
     if (t.heritage || t['heritage:operator'] || t['ref:es:bic']) {
-      rows.push(`<b>Protección:</b> Nivel ${t.heritage || 'Catalogado'} ${t['ref:es:bic'] ? '(BIC ' + t['ref:es:bic'] + ')' : ''}`);
+      rows.push(`<b>Protección:</b> Nivel ${escapeXml(t.heritage || 'Catalogado')} ${t['ref:es:bic'] ? '(BIC ' + escapeXml(t['ref:es:bic']) + ')' : ''}`);
     }
-    if (t.description) rows.push(t.description);
+    if (t.description) rows.push(escapeXml(t.description));
     if (t.wikipedia) {
       const wp = t.wikipedia.includes(':') ? t.wikipedia.split(':') : ['es', t.wikipedia];
-      rows.push(`<a href="https://${wp[0]}.wikipedia.org/wiki/${encodeURIComponent(wp[1])}" target="_blank">Ver en Wikipedia ↗</a>`);
+      rows.push(`<a href="https://${encodeURIComponent(wp[0])}.wikipedia.org/wiki/${encodeURIComponent(wp[1])}" target="_blank">Ver en Wikipedia ↗</a>`);
     }
     return `<div style="border-left:3px solid ${color};padding-left:8px;">
-      <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${name}</div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:3px;">${escapeXml(name)}</div>
       <div style="font-size:11px;color:#93a4b8;margin-bottom:4px;">${categoryLabel}</div>
       ${rows.join('<br>')}
     </div>`;
@@ -1060,23 +2013,13 @@
 
   function classifyElement(el) {
     const t = el.tags || {};
-    if (
-      t.historic === 'roman_road' ||
-      t.roman_road ||
-      t.historic === 'road' ||
-      t.historic === 'milestone' ||
-      t.route === 'historic'
-    ) {
+    if (t.historic === 'roman_road' || t.roman_road || t.historic === 'road' || t.historic === 'milestone' || t.route === 'historic') {
       return { key: 'roman', label: 'Vía Romana / Ruta Histórica', color: '#f59e0b', buffer: false };
     }
     if (t.historic === 'archaeological_site' || t.archaeological_site) {
       return { key: 'archaeo', label: 'Yacimiento Arqueológico', color: '#ef4444', buffer: true };
     }
-    if (
-      t.heritage ||
-      t['ref:es:bic'] ||
-      /^(castle|fort|ruins|monument|manor|monastery|citywalls|city_gate)$/.test(t.historic || '')
-    ) {
+    if (t.heritage || t['ref:es:bic'] || /^(castle|fort|ruins|monument|manor|monastery|citywalls|city_gate)$/.test(t.historic || '')) {
       return { key: 'bic', label: 'Patrimonio / BIC / Monumento', color: '#c084fc', buffer: true };
     }
     return { key: 'minor', label: 'Elemento Histórico Menor', color: '#2dd4bf', buffer: false };
@@ -1096,51 +2039,27 @@
         count++;
         if (cls.buffer && bufferRadius > 0) {
           L.circle([el.lat, el.lon], {
-            radius: bufferRadius,
-            color: cls.color,
-            weight: 1.2,
-            dashArray: '4,4',
-            fillColor: cls.color,
-            fillOpacity: 0.12
+            radius: bufferRadius, color: cls.color, weight: 1.2, dashArray: '4,4', fillColor: cls.color, fillOpacity: 0.12
           }).addTo(grp);
         }
         L.circleMarker([el.lat, el.lon], {
-          radius: 7,
-          color: '#0f141b',
-          weight: 2,
-          fillColor: cls.color,
-          fillOpacity: 0.95
+          radius: 7, color: '#0f141b', weight: 2, fillColor: cls.color, fillOpacity: 0.95
         }).bindPopup(popup).addTo(grp);
       } else if (el.type === 'way' && Array.isArray(el.geometry) && el.geometry.length > 1) {
         count++;
         const latlngs = el.geometry.map(p => [p.lat, p.lon]);
-        const isClosed =
-          latlngs[0][0] === latlngs[latlngs.length - 1][0] &&
-          latlngs[0][1] === latlngs[latlngs.length - 1][1];
-
+        const isClosed = latlngs[0][0] === latlngs[latlngs.length - 1][0] && latlngs[0][1] === latlngs[latlngs.length - 1][1];
         if (cls.key === 'roman' || !isClosed) {
           L.polyline(latlngs, {
-            color: cls.color,
-            weight: 4,
-            dashArray: cls.key === 'roman' ? '8,6' : null,
-            opacity: 0.92
+            color: cls.color, weight: 4, dashArray: cls.key === 'roman' ? '8,6' : null, opacity: 0.92
           }).bindPopup(popup).addTo(grp);
         } else {
           const poly = L.polygon(latlngs, {
-            color: cls.color,
-            weight: 2,
-            fillColor: cls.color,
-            fillOpacity: 0.25
+            color: cls.color, weight: 2, fillColor: cls.color, fillOpacity: 0.25
           }).bindPopup(popup).addTo(grp);
           if (cls.buffer && bufferRadius > 0) {
-            const center = poly.getBounds().getCenter();
-            L.circle(center, {
-              radius: bufferRadius,
-              color: cls.color,
-              weight: 1.2,
-              dashArray: '4,4',
-              fillColor: cls.color,
-              fillOpacity: 0.08
+            L.circle(poly.getBounds().getCenter(), {
+              radius: bufferRadius, color: cls.color, weight: 1.2, dashArray: '4,4', fillColor: cls.color, fillOpacity: 0.08
             }).addTo(grp);
           }
         }
@@ -1150,10 +2069,7 @@
           if (Array.isArray(m.geometry) && m.geometry.length > 1) {
             added = true;
             L.polyline(m.geometry.map(p => [p.lat, p.lon]), {
-              color: cls.color,
-              weight: 3.5,
-              dashArray: '8,6',
-              opacity: 0.88
+              color: cls.color, weight: 3.5, dashArray: '8,6', opacity: 0.88
             }).bindPopup(popup).addTo(grp);
           }
         });
@@ -1184,14 +2100,14 @@
           body: 'data=' + encodeURIComponent(query)
         });
         if (res.ok) return await res.json();
-      } catch (e) { /* probar siguiente mirror */ }
+      } catch {}
     }
-    throw new Error('Servidores Overpass ocupados');
+    throw new Error('Overpass ocupado');
   }
 
   document.getElementById('load-heritage-btn').addEventListener('click', async () => {
     if (map.getZoom() < 10) {
-      statusBar.textContent = 'Acerca un poco más el mapa (zoom ≥ 10) para consultar patrimonio en esta zona.';
+      statusBar.textContent = 'Acerca un poco más el mapa (zoom ≥ 10) para consultar patrimonio.';
       return;
     }
     const b = map.getBounds();
@@ -1218,13 +2134,26 @@
       const data = await fetchOverpass(q);
       lastHeritageElements = data.elements || [];
       renderHeritageElements(lastHeritageElements);
-      statusBar.textContent = `Cargados ${lastHeritageElements.length} registros de patrimonio/rutas en pantalla.`;
-    } catch (err) {
-      statusBar.textContent = 'No se pudo conectar con Overpass (inténtalo en unos segundos).';
+      statusBar.textContent = `Cargados ${lastHeritageElements.length} registros de patrimonio en pantalla.`;
+    } catch {
+      statusBar.textContent = 'Overpass ocupado temporalmente; reintenta en unos segundos.';
     }
   });
 
-  // Botones directos a visores oficiales (PBA Xunta / Catastro)
+  // Enlaces directos a visores pre-1850 y oficiales centrados donde corresponde
+  document.getElementById('open-fontan-xunta').addEventListener('click', () => {
+    window.open('https://mapas.xunta.gal/visores/historico/', '_blank');
+  });
+  document.getElementById('open-oldmaps').addEventListener('click', () => {
+    const c = map.getCenter();
+    window.open(`https://www.oldmapsonline.org/en/Spain#position=${map.getZoom()}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`, '_blank');
+  });
+  document.getElementById('open-defensa').addEventListener('click', () => {
+    window.open('https://bibliotecavirtual.defensa.gob.es/', '_blank');
+  });
+  document.getElementById('open-galiciana').addEventListener('click', () => {
+    window.open('https://biblioteca.galiciana.gal/', '_blank');
+  });
   document.getElementById('open-pba-btn').addEventListener('click', () => {
     window.open('https://mapas.xunta.gal/visores/pba/', '_blank');
   });
@@ -1234,7 +2163,7 @@
   });
 
   // ==========================================================
-  // 6. PANEL, PESTAÑAS, BUSCADOR, GPS, CHINCHETA Y MEDIDOR
+  // 9. PANEL, PESTAÑAS, BUSCADOR, MEDIDOR, WMS Y PLANO PROPIO
   // ==========================================================
   document.getElementById('toggle-panel').addEventListener('click', () => {
     sidebar.classList.toggle('collapsed');
@@ -1257,7 +2186,7 @@
       statusBar.textContent = `Centrado en ${coordMatch[1]}, ${coordMatch[2]}`;
       return;
     }
-    statusBar.textContent = 'Buscando municipio...';
+    statusBar.textContent = 'Buscando ubicación...';
     try {
       const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
       const data = await res.json();
@@ -1276,66 +2205,22 @@
     if (e.key === 'Enter') runSearch();
   });
 
-  let gpsMarker = null;
-  let gpsAccuracyCircle = null;
-  function locateUser() {
-    if (!navigator.geolocation) {
-      statusBar.textContent = 'GPS no soportado en este navegador.';
-      return;
-    }
-    statusBar.textContent = 'Localizando señal GPS...';
-    navigator.geolocation.getCurrentPosition(pos => {
-      const { latitude, longitude, accuracy } = pos.coords;
-      map.setView([latitude, longitude], 17);
-      if (gpsMarker) map.removeLayer(gpsMarker);
-      if (gpsAccuracyCircle) map.removeLayer(gpsAccuracyCircle);
-      gpsAccuracyCircle = L.circle([latitude, longitude], {
-        radius: accuracy, color: '#38bdf8', weight: 1, fillOpacity: 0.12
-      }).addTo(map);
-      gpsMarker = L.circleMarker([latitude, longitude], {
-        radius: 8, color: '#fff', fillColor: '#38bdf8', fillOpacity: 1, weight: 2.5
-      }).addTo(map).bindPopup(`<b>Tu posición GPS</b><br>Precisión: ±${Math.round(accuracy)} m`).openPopup();
-      statusBar.textContent = `GPS: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (±${Math.round(accuracy)} m)`;
-    }, () => {
-      statusBar.textContent = 'GPS bloqueado (en móvil requiere abrirlo por HTTPS, ej. GitHub Pages).';
-    }, { enableHighAccuracy: true, timeout: 12000 });
-  }
-  document.getElementById('gps-btn').addEventListener('click', locateUser);
-  document.getElementById('quick-gps').addEventListener('click', locateUser);
-
   document.getElementById('share-btn').addEventListener('click', () => {
     navigator.clipboard?.writeText(location.href);
-    statusBar.textContent = 'Enlace con esta ubicación copiado al portapapeles.';
-  });
-
-  // Chincheta con clic derecho
-  let pinMarker = null;
-  map.on('contextmenu', e => {
-    const lat = e.latlng.lat.toFixed(6);
-    const lng = e.latlng.lng.toFixed(6);
-    if (pinMarker) map.removeLayer(pinMarker);
-    pinMarker = L.marker([lat, lng]).addTo(map)
-      .bindPopup(`
-        <b>${lat}, ${lng}</b><br>
-        <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank">Google Maps ↗</a> ·
-        <a href="https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?latitud=${lat}&longitud=${lng}" target="_blank">Catastro ↗</a>
-      `)
-      .openPopup();
-    navigator.clipboard?.writeText(`${lat}, ${lng}`);
-    statusBar.textContent = `Chincheta: ${lat}, ${lng} (coordenadas copiadas)`;
+    statusBar.textContent = 'Enlace de la vista copiado al portapapeles.';
   });
 
   // Medidor de distancias
   let measuring = false;
   let measurePoints = [];
-  let measureLine = L.polyline([], { color: '#38bdf8', weight: 3, dashArray: '6,6' }).addTo(map);
+  const measureLine = L.polyline([], { color: '#38bdf8', weight: 3, dashArray: '6,6' }).addTo(map);
   const measureBtn = document.getElementById('measure-btn');
   const measureOutput = document.getElementById('measure-output');
 
   measureBtn.addEventListener('click', () => {
     measuring = !measuring;
     measureBtn.classList.toggle('active', measuring);
-    statusBar.textContent = measuring ? 'Medición activa: haz clic en puntos del mapa.' : 'Medición desactivada.';
+    statusBar.textContent = measuring ? 'Medición activa: toca varios puntos del mapa.' : 'Medición desactivada.';
   });
   document.getElementById('clear-measure-btn').addEventListener('click', () => {
     measurePoints = [];
@@ -1355,9 +2240,7 @@
       : `Distancia total: ${Math.round(total)} m (${measurePoints.length} puntos)`;
   });
 
-  // ==========================================================
-  // 7. AÑADIR WMS PERSONALIZADO (BASE U OVERLAY)
-  // ==========================================================
+  // Añadir WMS personalizado
   function getCustomWmsInputs() {
     const name = document.getElementById('wms-name').value.trim() || 'WMS Personalizado';
     const url = document.getElementById('wms-url').value.trim();
@@ -1391,9 +2274,7 @@
     statusBar.textContent = `Overlay WMS "${inp.name}" activado encima del mapa.`;
   });
 
-  // ==========================================================
-  // 8. PLANO PROPIO (JPG/PNG/WebP + ESCALA, ROTACIÓN, AJUSTE FINO Y CORTINILLA)
-  // ==========================================================
+  // Plano propio (JPG/PNG/WebP)
   let customOverlay = null;
   let customBaseBounds = null;
   const imgControls = document.getElementById('custom-image-controls');
