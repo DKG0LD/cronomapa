@@ -624,7 +624,11 @@
         </label>
         <label class="check-item">
           <input type="checkbox" id="ov-labels" />
-          Topónimos y carreteras limpias
+          Topónimos y carreteras limpias (Google)
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="ov-ign-orto" />
+          Toponimia rural IGN (aldeas, montes y ríos)
         </label>
       </div>
 
@@ -993,11 +997,11 @@
         },
         {
           id: 'nacional',
-          short: 'Nacional 80–86',
-          name: 'Vuelo Nacional (1980–1986)',
+          short: 'Nacional 81–86',
+          name: 'Vuelo Nacional (1981–1986)',
           type: 'wms',
           url: 'https://www.ign.es/wms/pnoa-historico?',
-          layers: 'Nacional_1980-1986',
+          layers: 'Nacional_1981-1986',
           format: 'image/jpeg',
           attribution: '© IGN PNOA Histórico'
         },
@@ -1392,8 +1396,11 @@
     hillshade: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}', {
       pane: 'hillshadePane', opacity: 0.65, maxZoom: 20
     }),
-    labels: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png', {
-      pane: 'labelsPane', opacity: 0.92, maxZoom: 20
+    labels: L.tileLayer('https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}', {
+      pane: 'labelsPane', opacity: 0.95, maxZoom: 20, attribution: '© Google'
+    }),
+    ignOrto: L.tileLayer.wms('https://www.ign.es/wms-inspire/ign-base?', {
+      pane: 'labelsPane', layers: 'IGNBaseOrto', format: 'image/png', transparent: true, opacity: 0.92, maxZoom: 20, attribution: '© IGN'
     }),
     natura: L.tileLayer.wms('https://wms.mapama.gob.es/sig/Biodiversidad/RedNatura/wms.aspx?', {
       pane: 'wmsOverlayPane', layers: 'PS.ProtectedSite', format: 'image/png', transparent: true, opacity: 0.55, maxZoom: 20
@@ -1419,6 +1426,7 @@
   bindOverlay('ov-mdt-ign', 'mdtIgn');
   bindOverlay('ov-hillshade', 'hillshade');
   bindOverlay('ov-labels', 'labels');
+  bindOverlay('ov-ign-orto', 'ignOrto');
   bindOverlay('ov-natura', 'natura');
   bindOverlay('ov-enp', 'enp');
   bindOverlay('ov-caminos', 'caminos');
