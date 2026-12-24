@@ -1,7 +1,7 @@
-// CronoMapa Service Worker — Caché offline automática (app + teselas visitadas)
-const SHELL_CACHE = 'cronomapa-shell-v3';
-const TILE_CACHE = 'cronomapa-tiles-v3';
-const MAX_TILES = 900;
+// CronoMapa Service Worker v4 — Caché offline automática + pre-descarga de fincas
+const SHELL_CACHE = 'cronomapa-shell-v4';
+const TILE_CACHE = 'cronomapa-tiles-v4';
+const MAX_TILES = 1600;
 
 const SHELL_ASSETS = [
   './',
@@ -57,7 +57,7 @@ async function trimTileCache() {
   const cache = await caches.open(TILE_CACHE);
   const keys = await cache.keys();
   if (keys.length > MAX_TILES) {
-    const removeCount = keys.length - Math.floor(MAX_TILES * 0.85);
+    const removeCount = keys.length - Math.floor(MAX_TILES * 0.88);
     for (let i = 0; i < removeCount; i++) {
       await cache.delete(keys[i]);
     }
@@ -80,17 +80,18 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // 1. Teselas y mapas WMS/XYZ: Cache-First con guardado automático
+  // 1. Teselas y mapas WMS/XYZ: Cache-First por URL exacta (compatible con pre-descarga)
   if (isTileRequest(url)) {
+    const cacheKey = req.url;
     event.respondWith(
       caches.open(TILE_CACHE).then(async cache => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(cacheKey);
         if (cached) return cached;
         try {
           const netRes = await fetch(req);
           if (netRes && (netRes.ok || netRes.type === 'opaque')) {
-            cache.put(req, netRes.clone()).then(() => {
-              if (Math.random() < 0.04) trimTileCache();
+            cache.put(cacheKey, netRes.clone()).then(() => {
+              if (Math.random() < 0.03) trimTileCache();
             }).catch(() => {});
           }
           return netRes;

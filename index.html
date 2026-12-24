@@ -184,6 +184,101 @@
       pointer-events: none;
     }
 
+    /* HUD flotante de guiado en vivo a un punto */
+    #guide-hud {
+      position: fixed;
+      top: calc(56px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1175;
+      background: rgba(16, 22, 31, 0.96);
+      border: 1.5px solid var(--warn);
+      color: var(--text);
+      padding: 6px 10px 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+    }
+    #guide-hud.arrived {
+      border-color: var(--green);
+      background: rgba(10, 34, 28, 0.96);
+      color: #6ee7b7;
+    }
+    #guide-hud-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Presets rápidos, filtro de pines y barra de descarga offline */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    .preset-row button {
+      padding: 6px 4px;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .filter-chip.all-chip {
+      width: auto;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #18212e;
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .filter-chip.selected {
+      border-color: #fff !important;
+      transform: scale(1.1);
+    }
+    .prefetch-progress-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: #0b1017;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+    .prefetch-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prefetch-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.15s ease;
+    }
+
     /* Alerta de proximidad a patrimonio / cautela (Modo Campo) */
     #proximity-alert {
       position: fixed;
@@ -818,6 +913,7 @@
 
 <div id="sun-hud">☀️ Calculando luz...</div>
 <div id="proximity-alert"></div>
+<div id="guide-hud"><span id="guide-hud-text">🧭 Guiado activo</span><button class="btn btn-sm danger" id="guide-stop-btn" title="Detener guiado">✕</button></div>
 
 <div id="poly-draw-bar">
   <div id="poly-draw-stats">Toca el mapa para marcar los vértices de la finca</div>
@@ -855,6 +951,17 @@
 
     <!-- TAB 1: MAPAS BASE, CORTINILLA/LUPA Y CONTRASTE -->
     <div id="tab-layers" class="tab-content active">
+      <div class="control-group">
+        <label class="section-title">
+          <span>Vistas rápidas (1 toque)</span>
+          <span class="badge">Auto-guardado</span>
+        </label>
+        <div class="preset-row">
+          <button class="btn" id="preset-1956">🛰️ Actual / 1956</button>
+          <button class="btn" id="preset-lidar">⛰️ LiDAR + Cat.</button>
+          <button class="btn" id="preset-fontan">🗺️ Fontán 1845</button>
+        </div>
+      </div>
       <div class="control-group">
         <label class="section-title">
           <span>Capa izquierda (Referencia)</span>
@@ -954,8 +1061,12 @@
           <span class="badge" id="overpass-count">0 elems</span>
         </label>
         <button class="btn warn" id="load-heritage-btn">🔍 Cargar patrimonio y vías en esta zona</button>
-        <p class="note">
-          Consulta OpenStreetMap/Overpass en el encuadre actual (zoom ≥ 10) para marcar vías romanas, castros, mámoas, petroglifos y BIC. Al activar el <strong>Modo Campo</strong>, también avisa si tu GPS entra en su radio de cautela.
+        <div class="row">
+          <button class="btn btn-sm green" id="save-heritage-offline-btn" style="flex:1;">💾 Fijar offline</button>
+          <button class="btn btn-sm danger" id="clear-heritage-offline-btn" style="display:none;">🗑️ Borrar offline</button>
+        </div>
+        <p class="note" id="heritage-offline-status">
+          Consulta OpenStreetMap/Overpass en el encuadre actual (zoom ≥ 10). Pulsa <strong>Fijar offline</strong> para conservar los BIC y alertas del Modo Campo sin cobertura.
         </p>
 
         <label class="check-item">
@@ -1119,16 +1230,26 @@
 
       <div class="control-group">
         <label class="section-title">
-          <span>Puntos guardados (con foto y enlace 🔗)</span>
+          <span>Puntos guardados (foto, editar y guiar)</span>
           <span class="badge" id="pins-count">0</span>
         </label>
         <div class="row">
           <button class="btn primary" id="add-pin-gps-btn" style="flex:1;">📌 En mi GPS</button>
           <button class="btn" id="add-pin-center-btn" style="flex:1;">🎯 En el centro</button>
         </div>
+        <input type="text" id="pin-filter-input" placeholder="🔎 Filtrar puntos por nombre o nota..." style="padding:6px 9px;font-size:12px;" />
+        <div class="filter-chips" id="pin-filter-colors">
+          <button class="filter-chip all-chip selected" data-color="all">Todos</button>
+          <button class="filter-chip" data-color="#38bdf8" style="background:#38bdf8;" title="Azul"></button>
+          <button class="filter-chip" data-color="#f59e0b" style="background:#f59e0b;" title="Ámbar"></button>
+          <button class="filter-chip" data-color="#ef4444" style="background:#ef4444;" title="Rojo"></button>
+          <button class="filter-chip" data-color="#34d399" style="background:#34d399;" title="Verde"></button>
+          <button class="filter-chip" data-color="#c084fc" style="background:#c084fc;" title="Morado"></button>
+        </div>
         <div class="pin-list" id="pin-list">
           <p class="note">Todavía no hay puntos guardados.</p>
         </div>
+        <div class="note" id="photo-storage-info" style="font-size:10.5px;">Fotos seguras en IndexedDB: 0</div>
         <div class="row">
           <button class="btn" id="export-json-btn" style="flex:1;">💾 Backup JSON</button>
           <button class="btn" id="import-json-btn" style="flex:1;">📂 Restaurar JSON</button>
@@ -1138,24 +1259,33 @@
 
       <div class="control-group">
         <label class="section-title">
-          <span>Caché Offline Automática (sw.js)</span>
+          <span>Caché Offline y Pre-descarga (sw.js)</span>
           <span class="badge" id="offline-badge">Comprobando</span>
         </label>
         <p class="note" id="offline-info">
-          Ojea la zona en casa con Wi-Fi; las teselas visitadas se guardan automáticamente para zonas sin cobertura.
+          Ojea la zona con Wi-Fi o usa pre-descarga rápida (o el botón 📥 de una finca) para guardarla antes de salir.
         </p>
+        <button class="btn primary" id="prefetch-view-btn">📥 Cachear vista actual (Z15–17)</button>
+        <div class="prefetch-progress-wrap" id="prefetch-progress-wrap">
+          <div class="row-between" style="font-size:11px;">
+            <span id="prefetch-progress-text">Preparando...</span>
+            <button class="btn btn-sm danger" id="prefetch-cancel-btn">Parar</button>
+          </div>
+          <div class="prefetch-bar-bg"><div class="prefetch-bar-fill" id="prefetch-progress-fill"></div></div>
+        </div>
         <div class="row">
           <button class="btn btn-sm" id="refresh-cache-btn" style="flex:1;">🔄 Actualizar conteo</button>
-          <button class="btn btn-sm danger" id="clear-cache-btn" style="flex:1;">🗑️ Vaciar caché mapas</button>
+          <button class="btn btn-sm danger" id="clear-cache-btn" style="flex:1;">🗑️ Vaciar caché</button>
         </div>
       </div>
 
       <div class="control-group">
         <label class="section-title">
-          <span>Importar ruta o calzada (.GPX)</span>
-          <button class="btn btn-sm danger" id="clear-import-gpx-btn" style="display:none;">Quitar GPX</button>
+          <span>Importar archivo (.GPX / .KML)</span>
+          <button class="btn btn-sm danger" id="clear-import-gpx-btn" style="display:none;">Quitar importado</button>
         </label>
-        <input type="file" id="import-gpx-file" accept=".gpx,application/gpx+xml,text/xml" />
+        <input type="file" id="import-gpx-file" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,text/xml" />
+        <p class="note">Admite rutas GPX y archivos KML de Google Earth o Catastro (puntos, líneas y polígonos guardables como finca).</p>
       </div>
     </div>
 
@@ -1245,7 +1375,7 @@
 <div class="modal-backdrop" id="pin-modal-backdrop">
   <div class="modal-box">
     <div class="row-between">
-      <strong style="font-size:14px;">📌 Guardar punto</strong>
+      <strong style="font-size:14px;" id="pin-modal-heading">📌 Guardar punto</strong>
       <button class="btn btn-sm" id="pin-modal-close">✕</button>
     </div>
     <div class="note" id="pin-modal-coords"></div>
@@ -1291,7 +1421,7 @@
 <div class="modal-backdrop" id="parcel-modal-backdrop">
   <div class="modal-box">
     <div class="row-between">
-      <strong style="font-size:14px;">📐 Guardar perímetro de finca</strong>
+      <strong style="font-size:14px;" id="parcel-modal-heading">📐 Guardar perímetro de finca</strong>
       <button class="btn btn-sm" id="parcel-modal-close">✕</button>
     </div>
     <div class="note" id="parcel-modal-summary"></div>
@@ -1310,6 +1440,33 @@
     <div class="row">
       <button class="btn" id="parcel-modal-cancel" style="flex:1;">Cancelar</button>
       <button class="btn primary" id="parcel-modal-save" style="flex:1;">Guardar finca</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GUARDAR SALIDA (SIN PROMPT NATIVO) -->
+<div class="modal-backdrop" id="session-modal-backdrop">
+  <div class="modal-box">
+    <div class="row-between">
+      <strong style="font-size:14px;">💾 Guardar salida en historial</strong>
+      <button class="btn btn-sm" id="session-modal-close">✕</button>
+    </div>
+    <div class="note" id="session-modal-summary"></div>
+    <input type="text" id="session-title-input" placeholder="Nombre de la jornada..." />
+    <div>
+      <label class="section-title" style="margin-bottom:5px;">Color del recorrido</label>
+      <div class="color-row" id="session-colors">
+        <button class="color-chip selected" data-color="#38bdf8" style="background:#38bdf8;"></button>
+        <button class="color-chip" data-color="#f59e0b" style="background:#f59e0b;"></button>
+        <button class="color-chip" data-color="#c084fc" style="background:#c084fc;"></button>
+        <button class="color-chip" data-color="#fb7185" style="background:#fb7185;"></button>
+        <button class="color-chip" data-color="#2dd4bf" style="background:#2dd4bf;"></button>
+        <button class="color-chip" data-color="#a3e635" style="background:#a3e635;"></button>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="session-modal-cancel" style="flex:1;">Cancelar</button>
+      <button class="btn primary" id="session-modal-save" style="flex:1;">Guardar salida</button>
     </div>
   </div>
 </div>
@@ -1597,7 +1754,61 @@
   // ==========================================================
   const offlineBadge = document.getElementById('offline-badge');
   const offlineInfo = document.getElementById('offline-info');
-  const TILE_CACHE_NAME = 'cronomapa-tiles-v3';
+  const TILE_CACHE_NAME = 'cronomapa-tiles-v4';
+
+  // IndexedDB ligera para fotos de puntos (sin límite de 5 MB de localStorage) y patrimonio offline
+  const CronoDB = (() => {
+    let dbPromise = null;
+    function open() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open('cronomapa_db_v1', 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+    async function run(storeName, mode, fn) {
+      const db = await open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, mode);
+        const store = tx.objectStore(storeName);
+        const req = fn(store);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    return {
+      putPhoto: (id, dataUrl) => run('photos', 'readwrite', s => s.put(dataUrl, id)),
+      getPhoto: id => run('photos', 'readonly', s => s.get(id)),
+      deletePhoto: id => run('photos', 'readwrite', s => s.delete(id)),
+      getAllPhotos: async () => {
+        const db = await open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('photos', 'readonly');
+          const store = tx.objectStore('photos');
+          const out = new Map();
+          const cur = store.openCursor();
+          cur.onsuccess = e => {
+            const c = e.target.result;
+            if (c) { out.set(c.key, c.value); c.continue(); }
+            else resolve(out);
+          };
+          cur.onerror = () => reject(cur.error);
+        });
+      },
+      putKV: (key, val) => run('kv', 'readwrite', s => s.put(val, key)),
+      getKV: key => run('kv', 'readonly', s => s.get(key)),
+      deleteKV: key => run('kv', 'readwrite', s => s.delete(key))
+    };
+  })();
+  const photoCacheMap = new Map();
 
   async function refreshOfflineCacheStats() {
     if (!('caches' in window)) {
@@ -2049,6 +2260,144 @@
   bindOverlay('ov-enp', 'enp');
   bindOverlay('ov-caminos', 'caminos');
   bindOverlay('ov-trails', 'trails');
+
+  // Persistencia de capas, filtros, modo comparador y presets de 1 toque
+  const STORAGE_UI_KEY = 'cronomapa_ui_state_v1';
+  const OVERLAY_CHK_MAP = [
+    ['ov-catastro', 'catastro'],
+    ['ov-mdt-ign', 'mdtIgn'],
+    ['ov-contours', 'contours'],
+    ['ov-hillshade', 'hillshade'],
+    ['ov-portugal', 'portugal'],
+    ['ov-labels', 'labels'],
+    ['ov-ign-orto', 'ignOrto'],
+    ['ov-natura', 'natura'],
+    ['ov-enp', 'enp'],
+    ['ov-caminos', 'caminos'],
+    ['ov-trails', 'trails']
+  ];
+  let restoringUiState = false;
+
+  function saveUiState() {
+    if (restoringUiState) return;
+    const ovState = {};
+    OVERLAY_CHK_MAP.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) ovState[id] = el.checked;
+    });
+    const state = {
+      leftId: leftSelect.value,
+      rightId: rightSelect.value,
+      compareMode,
+      lensRadius,
+      opacity: Number(opacitySlider.value),
+      contrast: Number(contrastSlider.value),
+      brightness: Number(brightnessSlider.value),
+      overlays: ovState
+    };
+    try { localStorage.setItem(STORAGE_UI_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function setOverlayChecked(chkId, checked) {
+    const el = document.getElementById(chkId);
+    const pair = OVERLAY_CHK_MAP.find(([id]) => id === chkId);
+    if (!el || !pair) return;
+    el.checked = !!checked;
+    const layer = overlays[pair[1]];
+    if (el.checked && !map.hasLayer(layer)) layer.addTo(map);
+    if (!el.checked && map.hasLayer(layer)) map.removeLayer(layer);
+  }
+
+  function setCompareModeUI(mode) {
+    compareMode = mode || 'swipe';
+    document.querySelectorAll('#compare-mode-group .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === compareMode);
+    });
+    lensSizeWrap.style.display = compareMode === 'lens' ? 'block' : 'none';
+    updatePills();
+    updateCompareVisuals();
+  }
+
+  function restoreUiState() {
+    try {
+      const st = JSON.parse(localStorage.getItem(STORAGE_UI_KEY) || 'null');
+      if (!st || typeof st !== 'object') return;
+      restoringUiState = true;
+      const flat = allLayersFlat();
+      if (st.leftId && flat.some(l => l.id === st.leftId)) {
+        leftSelect.value = st.leftId;
+        setLeftLayer(st.leftId);
+      }
+      if (st.rightId && flat.some(l => l.id === st.rightId)) {
+        rightSelect.value = st.rightId;
+        setRightLayer(st.rightId);
+      }
+      if (typeof st.opacity === 'number') {
+        opacitySlider.value = st.opacity;
+        opacityVal.textContent = st.opacity + '%';
+        rightLayer.setOpacity(st.opacity / 100);
+      }
+      if (typeof st.contrast === 'number') contrastSlider.value = st.contrast;
+      if (typeof st.brightness === 'number') brightnessSlider.value = st.brightness;
+      applyImageFilters();
+      if (typeof st.lensRadius === 'number') {
+        lensRadius = st.lensRadius;
+        document.getElementById('lens-size-slider').value = lensRadius;
+        document.getElementById('lens-size-val').textContent = lensRadius + ' px';
+      }
+      if (st.compareMode) setCompareModeUI(st.compareMode);
+      if (st.overlays && typeof st.overlays === 'object') {
+        OVERLAY_CHK_MAP.forEach(([id]) => {
+          if (id in st.overlays) setOverlayChecked(id, st.overlays[id]);
+        });
+      }
+    } catch {} finally {
+      restoringUiState = false;
+    }
+  }
+
+  [leftSelect, rightSelect, opacitySlider, contrastSlider, brightnessSlider, document.getElementById('lens-size-slider')].forEach(el => {
+    el.addEventListener('change', saveUiState);
+  });
+  document.getElementById('swap-layers-btn').addEventListener('click', saveUiState);
+  document.getElementById('reset-filter-btn').addEventListener('click', saveUiState);
+  document.querySelectorAll('#compare-mode-group .seg-btn').forEach(b => b.addEventListener('click', saveUiState));
+  OVERLAY_CHK_MAP.forEach(([id]) => document.getElementById(id).addEventListener('change', saveUiState));
+
+  function applyPreset(cfg) {
+    restoringUiState = true;
+    leftSelect.value = cfg.left;
+    rightSelect.value = cfg.right;
+    setLeftLayer(cfg.left);
+    setRightLayer(cfg.right);
+    opacitySlider.value = cfg.opacity;
+    opacityVal.textContent = cfg.opacity + '%';
+    rightLayer.setOpacity(cfg.opacity / 100);
+    contrastSlider.value = cfg.contrast;
+    brightnessSlider.value = cfg.brightness;
+    applyImageFilters();
+    setCompareModeUI(cfg.mode);
+    setOverlayChecked('ov-catastro', !!cfg.catastro);
+    setOverlayChecked('ov-mdt-ign', !!cfg.mdtIgn);
+    setOverlayChecked('ov-contours', !!cfg.contours);
+    restoringUiState = false;
+    saveUiState();
+    statusBar.textContent = `Vista rápida aplicada: ${cfg.label}`;
+    if (window.innerWidth < 768) sidebar.classList.add('collapsed');
+  }
+
+  document.getElementById('preset-1956').addEventListener('click', () => applyPreset({
+    label: 'Actual vs Vuelo 1956–57',
+    left: 'pnoa', right: 'ams_b', mode: 'swipe', opacity: 100, contrast: 100, brightness: 100, catastro: false, mdtIgn: false, contours: false
+  }));
+  document.getElementById('preset-lidar').addEventListener('click', () => applyPreset({
+    label: 'Relieve LiDAR IGN + Catastro',
+    left: 'pnoa', right: 'ign_mdt', mode: 'overlay', opacity: 72, contrast: 135, brightness: 100, catastro: true, mdtIgn: false, contours: false
+  }));
+  document.getElementById('preset-fontan').addEventListener('click', () => applyPreset({
+    label: 'Carta de Fontán (1845/1934)',
+    left: 'pnoa', right: 'fontan', mode: 'swipe', opacity: 100, contrast: 112, brightness: 100, catastro: false, mdtIgn: false, contours: false
+  }));
 
   // ==========================================================
   // 5. MODO PANTALLA LIMPIA + CRUCETA + HORAS DE LUZ (100% OFFLINE)
@@ -2534,6 +2883,27 @@
   }
   renderSavedSessions();
 
+  // Modal Guardar Salida (sin prompt nativo)
+  const sessionBackdrop = document.getElementById('session-modal-backdrop');
+  const sessionSummaryEl = document.getElementById('session-modal-summary');
+  const sessionTitleInput = document.getElementById('session-title-input');
+  let draftSessionColor = SESSION_COLORS[0];
+
+  function selectSessionColor(col) {
+    draftSessionColor = col;
+    document.querySelectorAll('#session-colors .color-chip').forEach(x => {
+      x.classList.toggle('selected', x.dataset.color === col);
+    });
+  }
+  document.querySelectorAll('#session-colors .color-chip').forEach(ch => {
+    ch.addEventListener('click', () => selectSessionColor(ch.dataset.color));
+  });
+
+  function closeSessionModal() { sessionBackdrop.style.display = 'none'; }
+  document.getElementById('session-modal-close').addEventListener('click', closeSessionModal);
+  document.getElementById('session-modal-cancel').addEventListener('click', closeSessionModal);
+  sessionBackdrop.addEventListener('click', e => { if (e.target === sessionBackdrop) closeSessionModal(); });
+
   document.getElementById('save-session-btn').addEventListener('click', () => {
     if (trackPoints.length < 2) {
       statusBar.textContent = 'Graba al menos 2 puntos de recorrido antes de guardar la salida.';
@@ -2541,15 +2911,26 @@
     }
     const now = new Date();
     const defName = `Salida ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const name = prompt('Nombre para esta salida:', defName);
-    if (name === null) return;
     const distM = calcTrackDistance(trackPoints);
-    const color = SESSION_COLORS[savedSessions.length % SESSION_COLORS.length];
+    const distTxt = distM >= 1000 ? (distM / 1000).toFixed(2) + ' km' : Math.round(distM) + ' m';
+    sessionSummaryEl.textContent = `Recorrido: ${distTxt} · ${trackPoints.length} puntos grabados`;
+    sessionTitleInput.value = defName;
+    selectSessionColor(SESSION_COLORS[savedSessions.length % SESSION_COLORS.length]);
+    sessionBackdrop.style.display = 'flex';
+    setTimeout(() => { sessionTitleInput.focus(); sessionTitleInput.select(); }, 60);
+  });
+
+  document.getElementById('session-modal-save').addEventListener('click', () => {
+    if (trackPoints.length < 2) { closeSessionModal(); return; }
+    const now = new Date();
+    const defName = `Salida ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const name = sessionTitleInput.value.trim() || defName;
+    const distM = calcTrackDistance(trackPoints);
     savedSessions.unshift({
       id: 'sess_' + Date.now(),
-      name: name.trim() || defName,
+      name,
       date: now.toISOString(),
-      color,
+      color: draftSessionColor,
       distanceM: distM,
       visible: true,
       points: trackPoints.map(p => ({ lat: p.lat, lng: p.lng, ele: p.ele || null, time: p.time || null }))
@@ -2562,7 +2943,8 @@
     updateGpsButtonVisuals();
     updateTrackUI();
     renderSavedSessions();
-    statusBar.textContent = `Salida guardada en el historial (${savedSessions.length} salidas).`;
+    closeSessionModal();
+    statusBar.textContent = `Salida "${name}" guardada en el historial (${savedSessions.length}).`;
   });
 
   const gpsAutoFollowChk = document.getElementById('gps-autofollow');
@@ -2656,6 +3038,7 @@
       updateHeadingCone();
       checkHeritageProximity();
       updateSunInfo();
+      updateGuidanceLive();
 
       if (gpsAutoFollowChk.checked) {
         const targetZoom = !didInitialGpsZoom ? Math.max(map.getZoom(), 17) : map.getZoom();
@@ -2696,6 +3079,7 @@
     trackRecBtn.textContent = '⏺️ Grabar rastro';
     trackRecBtn.classList.remove('danger');
     proximityAlertEl.style.display = 'none';
+    updateGuidanceLive();
     updateGpsButtonVisuals();
     if (!silent) {
       statusBar.textContent = 'GPS desactivado · Ya puedes mover el mapa libremente.';
@@ -2734,6 +3118,86 @@
       stopGpsWatch();
     }
   });
+
+  // ==========================================================
+  // 6B. GUIADO EN VIVO HACIA UN PUNTO ("IR HASTA AQUÍ")
+  // ==========================================================
+  let activeGuideTarget = null;
+  const guideLine = L.polyline([], {
+    color: '#f59e0b', weight: 3.5, dashArray: '8,7', opacity: 0.95, interactive: false
+  }).addTo(map);
+  const guideTargetRing = L.circleMarker([0, 0], {
+    radius: 13, color: '#f59e0b', weight: 2.5, fillOpacity: 0.1, dashArray: '4,4', interactive: false
+  });
+  const guideHudEl = document.getElementById('guide-hud');
+  const guideHudText = document.getElementById('guide-hud-text');
+
+  function calcBearingDeg(lat1, lng1, lat2, lng2) {
+    const r = Math.PI / 180;
+    const y = Math.sin((lng2 - lng1) * r) * Math.cos(lat2 * r);
+    const x = Math.cos(lat1 * r) * Math.sin(lat2 * r) -
+              Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lng2 - lng1) * r);
+    return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+  }
+
+  function degToCardinal(deg) {
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+    return dirs[Math.round(deg / 45) % 8];
+  }
+
+  function updateGuidanceLive() {
+    if (!activeGuideTarget) {
+      guideHudEl.style.display = 'none';
+      guideHudEl.classList.remove('arrived');
+      guideLine.setLatLngs([]);
+      if (map.hasLayer(guideTargetRing)) map.removeLayer(guideTargetRing);
+      return;
+    }
+    guideHudEl.style.display = 'flex';
+    guideTargetRing.setLatLng([activeGuideTarget.lat, activeGuideTarget.lng]).setStyle({ color: activeGuideTarget.color || '#f59e0b' });
+    if (!map.hasLayer(guideTargetRing)) guideTargetRing.addTo(map);
+
+    if (!lastGps) {
+      guideLine.setLatLngs([]);
+      guideHudEl.classList.remove('arrived');
+      guideHudText.textContent = `🧭 Hacia "${activeGuideTarget.title}" · Esperando GPS...`;
+      return;
+    }
+    const dist = L.latLng(lastGps.lat, lastGps.lng).distanceTo(L.latLng(activeGuideTarget.lat, activeGuideTarget.lng));
+    const brg = calcBearingDeg(lastGps.lat, lastGps.lng, activeGuideTarget.lat, activeGuideTarget.lng);
+    const card = degToCardinal(brg);
+    const distTxt = dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m';
+    guideLine.setStyle({ color: dist <= 10 ? '#34d399' : (activeGuideTarget.color || '#f59e0b') });
+    guideLine.setLatLngs([[lastGps.lat, lastGps.lng], [activeGuideTarget.lat, activeGuideTarget.lng]]);
+
+    if (dist <= 10) {
+      guideHudEl.classList.add('arrived');
+      guideHudText.textContent = `✅ ¡Llegaste a "${activeGuideTarget.title}"! (${Math.round(dist)} m)`;
+    } else {
+      guideHudEl.classList.remove('arrived');
+      guideHudText.textContent = `🧭 ${activeGuideTarget.title}: ${distTxt} · ${card} (${Math.round(brg)}°)`;
+    }
+  }
+
+  function startGuidanceTo(lat, lng, title, color) {
+    activeGuideTarget = { lat, lng, title: title || 'Objetivo', color: color || '#f59e0b' };
+    if (watchId === null) startGpsWatch(false);
+    updateGuidanceLive();
+    if (lastGps) {
+      map.fitBounds(L.latLngBounds([[lastGps.lat, lastGps.lng], [lat, lng]]).pad(0.22), { maxZoom: 18 });
+    } else {
+      map.setView([lat, lng], Math.max(map.getZoom(), 16));
+    }
+    if (window.innerWidth < 768) sidebar.classList.add('collapsed');
+    statusBar.textContent = `Guiado activo hacia "${activeGuideTarget.title}".`;
+  }
+
+  function stopGuidance() {
+    activeGuideTarget = null;
+    updateGuidanceLive();
+    statusBar.textContent = 'Guiado detenido.';
+  }
+  document.getElementById('guide-stop-btn').addEventListener('click', stopGuidance);
 
   trackRecBtn.addEventListener('click', () => {
     recordingTrack = !recordingTrack;
@@ -2891,9 +3355,19 @@
     statusBar.textContent = 'Archivo KML listo para abrir en Google Earth 3D.';
   });
 
-  // Importar GPX
+  // Importar GPX y KML (Google Earth / Catastro)
   const importedGpxGroup = L.featureGroup().addTo(map);
   const clearImportGpxBtn = document.getElementById('clear-import-gpx-btn');
+
+  function parseKmlCoords(text) {
+    return (text || '').trim().split(/\s+/).map(tok => {
+      const parts = tok.split(',').map(Number);
+      if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        return { lat: parts[1], lng: parts[0] };
+      }
+      return null;
+    }).filter(Boolean);
+  }
 
   document.getElementById('import-gpx-file').addEventListener('change', async e => {
     const file = e.target.files[0];
@@ -2901,59 +3375,146 @@
     try {
       const xmlText = await file.text();
       const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+      const isKml = file.name.toLowerCase().endsWith('.kml') || doc.getElementsByTagName('kml').length > 0;
       let count = 0;
 
-      doc.querySelectorAll('trkseg').forEach(seg => {
-        const coords = [];
-        seg.querySelectorAll('trkpt').forEach(pt => {
-          const lat = parseFloat(pt.getAttribute('lat'));
-          const lon = parseFloat(pt.getAttribute('lon'));
-          if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
-        });
-        if (coords.length > 1) {
-          count++;
-          const trkName = seg.closest('trk')?.querySelector('name')?.textContent || file.name;
-          L.polyline(coords, { color: '#f59e0b', weight: 4, opacity: 0.92 })
-            .bindPopup(`<b>Ruta GPX:</b> ${escapeXml(trkName)}`).addTo(importedGpxGroup);
-        }
-      });
+      if (isKml) {
+        const placemarks = Array.from(doc.getElementsByTagName('Placemark'));
+        placemarks.forEach((pm, idx) => {
+          const name = pm.getElementsByTagName('name')[0]?.textContent?.trim() || `Elemento KML ${idx + 1}`;
+          const desc = pm.getElementsByTagName('description')[0]?.textContent?.replace(/<[^>]+>/g, ' ').trim() || '';
 
-      doc.querySelectorAll('rte').forEach(rte => {
-        const coords = [];
-        rte.querySelectorAll('rtept').forEach(pt => {
-          const lat = parseFloat(pt.getAttribute('lat'));
-          const lon = parseFloat(pt.getAttribute('lon'));
-          if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
-        });
-        if (coords.length > 1) {
-          count++;
-          const rteName = rte.querySelector('name')?.textContent || file.name;
-          L.polyline(coords, { color: '#fb923c', weight: 3.5, dashArray: '8,6' })
-            .bindPopup(`<b>Ruta GPX:</b> ${escapeXml(rteName)}`).addTo(importedGpxGroup);
-        }
-      });
+          Array.from(pm.getElementsByTagName('Polygon')).forEach(polyEl => {
+            const coordNode = polyEl.getElementsByTagName('coordinates')[0];
+            let pts = parseKmlCoords(coordNode?.textContent);
+            if (pts.length > 3 && pts[0].lat === pts[pts.length - 1].lat && pts[0].lng === pts[pts.length - 1].lng) {
+              pts = pts.slice(0, -1);
+            }
+            if (pts.length >= 3) {
+              count++;
+              const areaM2 = calcPolygonAreaM2(pts);
+              const perM = calcPolygonPerimeterM(pts);
+              const pop = document.createElement('div');
+              pop.innerHTML = `
+                <b>${escapeXml(name)}</b> (KML)<br>
+                ${desc ? `<div style="margin:2px 0;color:#cbd5e1;">${escapeXml(desc.slice(0, 140))}</div>` : ''}
+                <div style="font-size:11px;color:#6ee7b7;">Área: ${formatArea(areaM2)} · ${Math.round(perM)} m</div>
+                <div style="margin-top:6px;"><button class="btn btn-sm primary" data-save-pc="1">📐 Guardar como finca</button></div>
+              `;
+              pop.querySelector('[data-save-pc]').onclick = () => {
+                savedParcels.unshift({
+                  id: 'parcel_' + Date.now(),
+                  title: name,
+                  note: desc.slice(0, 200),
+                  color: '#34d399',
+                  areaM2,
+                  perimeterM: perM,
+                  showGrid: false,
+                  points: pts,
+                  createdAt: new Date().toISOString()
+                });
+                persistParcels();
+                renderSavedParcels();
+                statusBar.textContent = `Finca "${name}" importada y guardada.`;
+              };
+              L.polygon(pts.map(p => [p.lat, p.lng]), {
+                color: '#34d399', weight: 2.5, dashArray: '6,4', fillColor: '#34d399', fillOpacity: 0.2
+              }).bindPopup(pop).addTo(importedGpxGroup);
+            }
+          });
 
-      doc.querySelectorAll('wpt').forEach(wpt => {
-        const lat = parseFloat(wpt.getAttribute('lat'));
-        const lon = parseFloat(wpt.getAttribute('lon'));
-        if (isNaN(lat) || isNaN(lon)) return;
-        count++;
-        const name = wpt.querySelector('name')?.textContent || 'Punto GPX';
-        const desc = wpt.querySelector('desc')?.textContent || '';
-        L.circleMarker([lat, lon], {
-          radius: 6.5, color: '#0f141b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.95
-        }).bindPopup(`<b>${escapeXml(name)}</b>${desc ? '<br>' + escapeXml(desc) : ''}`).addTo(importedGpxGroup);
-      });
+          Array.from(pm.getElementsByTagName('LineString')).forEach(lsEl => {
+            const pts = parseKmlCoords(lsEl.getElementsByTagName('coordinates')[0]?.textContent);
+            if (pts.length > 1) {
+              count++;
+              L.polyline(pts.map(p => [p.lat, p.lng]), { color: '#f59e0b', weight: 3.5, opacity: 0.92 })
+                .bindPopup(`<b>Línea KML:</b> ${escapeXml(name)}${desc ? '<br>' + escapeXml(desc.slice(0, 140)) : ''}`)
+                .addTo(importedGpxGroup);
+            }
+          });
+
+          Array.from(pm.getElementsByTagName('Point')).forEach(ptEl => {
+            const pts = parseKmlCoords(ptEl.getElementsByTagName('coordinates')[0]?.textContent);
+            if (pts.length >= 1) {
+              count++;
+              const p = pts[0];
+              const pop = document.createElement('div');
+              pop.innerHTML = `
+                <b>${escapeXml(name)}</b> (KML)<br>
+                ${desc ? `<div style="margin:2px 0;color:#cbd5e1;">${escapeXml(desc.slice(0, 140))}</div>` : ''}
+                <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
+                  <button class="btn btn-sm primary" data-save-pt="1">📌 Guardar punto</button>
+                  <button class="btn btn-sm warn" data-guide-pt="1">🧭 Guiar</button>
+                </div>
+              `;
+              pop.querySelector('[data-save-pt]').onclick = () => {
+                savedPins.unshift({
+                  id: 'pin_' + Date.now(), lat: p.lat, lng: p.lng, title: name, note: desc.slice(0, 200), hasPhoto: false, color: '#f59e0b', createdAt: new Date().toISOString()
+                });
+                persistPins();
+                renderSavedPins();
+                statusBar.textContent = `Punto KML "${name}" guardado.`;
+              };
+              pop.querySelector('[data-guide-pt]').onclick = () => startGuidanceTo(p.lat, p.lng, name, '#f59e0b');
+              L.circleMarker([p.lat, p.lng], {
+                radius: 7, color: '#0f141b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.95
+              }).bindPopup(pop).addTo(importedGpxGroup);
+            }
+          });
+        });
+      } else {
+        doc.querySelectorAll('trkseg').forEach(seg => {
+          const coords = [];
+          seg.querySelectorAll('trkpt').forEach(pt => {
+            const lat = parseFloat(pt.getAttribute('lat'));
+            const lon = parseFloat(pt.getAttribute('lon'));
+            if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
+          });
+          if (coords.length > 1) {
+            count++;
+            const trkName = seg.closest('trk')?.querySelector('name')?.textContent || file.name;
+            L.polyline(coords, { color: '#f59e0b', weight: 4, opacity: 0.92 })
+              .bindPopup(`<b>Ruta GPX:</b> ${escapeXml(trkName)}`).addTo(importedGpxGroup);
+          }
+        });
+
+        doc.querySelectorAll('rte').forEach(rte => {
+          const coords = [];
+          rte.querySelectorAll('rtept').forEach(pt => {
+            const lat = parseFloat(pt.getAttribute('lat'));
+            const lon = parseFloat(pt.getAttribute('lon'));
+            if (!isNaN(lat) && !isNaN(lon)) coords.push([lat, lon]);
+          });
+          if (coords.length > 1) {
+            count++;
+            const rteName = rte.querySelector('name')?.textContent || file.name;
+            L.polyline(coords, { color: '#fb923c', weight: 3.5, dashArray: '8,6' })
+              .bindPopup(`<b>Ruta GPX:</b> ${escapeXml(rteName)}`).addTo(importedGpxGroup);
+          }
+        });
+
+        doc.querySelectorAll('wpt').forEach(wpt => {
+          const lat = parseFloat(wpt.getAttribute('lat'));
+          const lon = parseFloat(wpt.getAttribute('lon'));
+          if (isNaN(lat) || isNaN(lon)) return;
+          count++;
+          const name = wpt.querySelector('name')?.textContent || 'Punto GPX';
+          const desc = wpt.querySelector('desc')?.textContent || '';
+          L.circleMarker([lat, lon], {
+            radius: 6.5, color: '#0f141b', weight: 2, fillColor: '#f59e0b', fillOpacity: 0.95
+          }).bindPopup(`<b>${escapeXml(name)}</b>${desc ? '<br>' + escapeXml(desc) : ''}`).addTo(importedGpxGroup);
+        });
+      }
 
       if (count > 0) {
         map.fitBounds(importedGpxGroup.getBounds().pad(0.15));
         clearImportGpxBtn.style.display = 'inline-block';
-        statusBar.textContent = `GPX importado: ${count} elementos cargados.`;
+        statusBar.textContent = `${isKml ? 'KML' : 'GPX'} importado: ${count} elementos cargados.`;
       } else {
-        statusBar.textContent = 'No se encontraron tracks ni waypoints válidos en ese GPX.';
+        statusBar.textContent = `No se encontraron elementos válidos en ese archivo ${isKml ? 'KML' : 'GPX'}.`;
       }
     } catch {
-      statusBar.textContent = 'Error leyendo el archivo GPX.';
+      statusBar.textContent = 'Error leyendo el archivo GPX/KML.';
     }
     e.target.value = '';
   });
@@ -2961,7 +3522,135 @@
   clearImportGpxBtn.addEventListener('click', () => {
     importedGpxGroup.clearLayers();
     clearImportGpxBtn.style.display = 'none';
-    statusBar.textContent = 'GPX importado eliminado.';
+    statusBar.textContent = 'Archivo GPX/KML importado eliminado.';
+  });
+
+  // ==========================================================
+  // 6C. PRE-DESCARGA RÁPIDA DE TESELAS OFFLINE (VISTA O FINCA)
+  // ==========================================================
+  const prefetchWrap = document.getElementById('prefetch-progress-wrap');
+  const prefetchFill = document.getElementById('prefetch-progress-fill');
+  const prefetchText = document.getElementById('prefetch-progress-text');
+  let prefetchAborted = false;
+  let prefetchRunning = false;
+
+  document.getElementById('prefetch-cancel-btn').addEventListener('click', () => {
+    prefetchAborted = true;
+  });
+
+  function latLngToTileXY(lat, lng, z) {
+    const n = Math.pow(2, z);
+    const x = Math.floor((lng + 180) / 360 * n);
+    const latRad = lat * Math.PI / 180;
+    const y = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+    return { x, y };
+  }
+
+  function buildPrefetchUrlsForLayer(layer, bounds, zooms, maxCount) {
+    const urls = [];
+    if (!layer || typeof layer.getTileUrl !== 'function') return urls;
+    const nw = bounds.getNorthWest();
+    const se = bounds.getSouthEast();
+    for (const z of zooms) {
+      if (layer.options && layer.options.maxNativeZoom && z > layer.options.maxNativeZoom) continue;
+      const p1 = latLngToTileXY(nw.lat, nw.lng, z);
+      const p2 = latLngToTileXY(se.lat, se.lng, z);
+      const minX = Math.min(p1.x, p2.x), maxX = Math.max(p1.x, p2.x);
+      const minY = Math.min(p1.y, p2.y), maxY = Math.max(p1.y, p2.y);
+      for (let x = minX; x <= maxX; x++) {
+        for (let y = minY; y <= maxY; y++) {
+          if (urls.length >= maxCount) return urls;
+          const pt = new L.Point(x, y);
+          pt.z = z;
+          try {
+            const u = layer.getTileUrl(pt);
+            if (u && u.startsWith('http')) urls.push(u);
+          } catch {}
+        }
+      }
+    }
+    return urls;
+  }
+
+  async function prefetchBoundsTiles(bounds, label, zooms) {
+    if (prefetchRunning) {
+      statusBar.textContent = 'Ya hay una pre-descarga offline en curso.';
+      return;
+    }
+    if (!('caches' in window)) {
+      statusBar.textContent = 'Tu navegador no soporta Cache Storage (requiere HTTPS).';
+      return;
+    }
+    const MAX_PER_LAYER = 110;
+    const urlsLeft = buildPrefetchUrlsForLayer(leftLayer, bounds, zooms, MAX_PER_LAYER);
+    const urlsRight = buildPrefetchUrlsForLayer(rightLayer, bounds, zooms, MAX_PER_LAYER);
+    const allUrls = Array.from(new Set([...urlsLeft, ...urlsRight])).slice(0, 220);
+
+    if (!allUrls.length) {
+      statusBar.textContent = 'No se pudieron calcular teselas para las capas actuales.';
+      return;
+    }
+
+    prefetchRunning = true;
+    prefetchAborted = false;
+    prefetchWrap.style.display = 'flex';
+    prefetchFill.style.width = '0%';
+    prefetchText.textContent = `Cacheando ${label}: 0 / ${allUrls.length}...`;
+
+    const cache = await caches.open(TILE_CACHE_NAME);
+    let done = 0;
+    let okCount = 0;
+    let cursor = 0;
+
+    async function worker() {
+      while (!prefetchAborted) {
+        const idx = cursor++;
+        if (idx >= allUrls.length) break;
+        const url = allUrls[idx];
+        try {
+          const existing = await cache.match(url);
+          if (existing) {
+            okCount++;
+          } else {
+            let res;
+            try {
+              res = await fetch(url, { mode: 'no-cors' });
+            } catch {
+              res = null;
+            }
+            if (res && (res.ok || res.type === 'opaque')) {
+              await cache.put(url, res.clone());
+              okCount++;
+            }
+          }
+        } catch {}
+        done++;
+        const pct = Math.round((done / allUrls.length) * 100);
+        prefetchFill.style.width = pct + '%';
+        prefetchText.textContent = `Cacheando ${label}: ${done} / ${allUrls.length} (${pct}%)`;
+      }
+    }
+
+    const workers = [];
+    for (let i = 0; i < 6; i++) workers.push(worker());
+    await Promise.all(workers);
+
+    prefetchRunning = false;
+    await refreshOfflineCacheStats();
+    if (prefetchAborted) {
+      statusBar.textContent = `Pre-descarga detenida (${okCount} teselas listas offline).`;
+    } else {
+      statusBar.textContent = `✅ ${label} lista offline (${okCount} teselas en caché).`;
+    }
+    setTimeout(() => { if (!prefetchRunning) prefetchWrap.style.display = 'none'; }, 2400);
+  }
+
+  document.getElementById('prefetch-view-btn').addEventListener('click', () => {
+    if (map.getZoom() < 13) {
+      statusBar.textContent = 'Acerca un poco más el mapa (zoom ≥ 13) antes de cachear la vista.';
+      return;
+    }
+    prefetchBoundsTiles(map.getBounds(), 'vista actual', [15, 16, 17]);
   });
 
   // ==========================================================
@@ -3128,7 +3817,7 @@
       await navigator.clipboard.writeText(url);
       statusBar.textContent = `Enlace de la finca "${pc.title}" copiado para WhatsApp.`;
     } catch {
-      prompt('Copia este enlace de la finca:', url);
+      statusBar.textContent = 'No se pudo copiar automáticamente el enlace de la finca.';
     }
   }
 
@@ -3191,42 +3880,81 @@
   });
 
   const parcelBackdrop = document.getElementById('parcel-modal-backdrop');
+  const parcelHeadingEl = document.getElementById('parcel-modal-heading');
   const parcelSummaryEl = document.getElementById('parcel-modal-summary');
   const parcelTitleInput = document.getElementById('parcel-title-input');
   const parcelNoteInput = document.getElementById('parcel-note-input');
+  const parcelSaveBtn = document.getElementById('parcel-modal-save');
   let draftParcelColor = '#34d399';
+  let editingParcelId = null;
+
+  function selectParcelColor(col) {
+    draftParcelColor = col || '#34d399';
+    document.querySelectorAll('#parcel-colors .color-chip').forEach(x => {
+      x.classList.toggle('selected', x.dataset.color === draftParcelColor);
+    });
+  }
 
   document.querySelectorAll('#parcel-colors .color-chip').forEach(ch => {
-    ch.addEventListener('click', () => {
-      document.querySelectorAll('#parcel-colors .color-chip').forEach(x => x.classList.remove('selected'));
-      ch.classList.add('selected');
-      draftParcelColor = ch.dataset.color;
-    });
+    ch.addEventListener('click', () => selectParcelColor(ch.dataset.color));
   });
+
+  function openParcelModalForEdit(pc) {
+    editingParcelId = pc.id;
+    parcelHeadingEl.textContent = '✏️ Editar finca';
+    parcelSaveBtn.textContent = 'Guardar cambios';
+    const area = pc.areaM2 || calcPolygonAreaM2(pc.points || []);
+    const per = pc.perimeterM || calcPolygonPerimeterM(pc.points || []);
+    parcelSummaryEl.textContent = `Área: ${formatArea(area)} · Perímetro: ${Math.round(per)} m (${(pc.points || []).length} vértices)`;
+    parcelTitleInput.value = pc.title || '';
+    parcelNoteInput.value = pc.note || '';
+    selectParcelColor(pc.color || '#34d399');
+    parcelBackdrop.style.display = 'flex';
+    setTimeout(() => parcelTitleInput.focus(), 60);
+  }
 
   document.getElementById('poly-finish-btn').addEventListener('click', () => {
     if (polyDraftPts.length < 3) {
       statusBar.textContent = 'Marca al menos 3 vértices para cerrar la finca.';
       return;
     }
+    editingParcelId = null;
+    parcelHeadingEl.textContent = '📐 Guardar perímetro de finca';
+    parcelSaveBtn.textContent = 'Guardar finca';
     const area = calcPolygonAreaM2(polyDraftPts);
     const per = calcPolygonPerimeterM(polyDraftPts);
     parcelSummaryEl.textContent = `Área: ${formatArea(area)} · Perímetro: ${Math.round(per)} m (${polyDraftPts.length} vértices)`;
     parcelTitleInput.value = '';
     parcelNoteInput.value = '';
+    selectParcelColor('#34d399');
     parcelBackdrop.style.display = 'flex';
     setTimeout(() => parcelTitleInput.focus(), 60);
   });
 
-  function closeParcelModal() { parcelBackdrop.style.display = 'none'; }
+  function closeParcelModal() { parcelBackdrop.style.display = 'none'; editingParcelId = null; }
   document.getElementById('parcel-modal-close').addEventListener('click', closeParcelModal);
   document.getElementById('parcel-modal-cancel').addEventListener('click', closeParcelModal);
   parcelBackdrop.addEventListener('click', e => { if (e.target === parcelBackdrop) closeParcelModal(); });
 
-  document.getElementById('parcel-modal-save').addEventListener('click', () => {
-    if (polyDraftPts.length < 3) return;
+  parcelSaveBtn.addEventListener('click', () => {
     const title = parcelTitleInput.value.trim() || `Finca ${savedParcels.length + 1}`;
     const note = parcelNoteInput.value.trim();
+
+    if (editingParcelId) {
+      const target = savedParcels.find(p => p.id === editingParcelId);
+      if (target) {
+        target.title = title;
+        target.note = note;
+        target.color = draftParcelColor;
+        persistParcels();
+        renderSavedParcels();
+        statusBar.textContent = `Finca "${title}" actualizada.`;
+      }
+      closeParcelModal();
+      return;
+    }
+
+    if (polyDraftPts.length < 3) return;
     const areaM2 = calcPolygonAreaM2(polyDraftPts);
     const perimeterM = calcPolygonPerimeterM(polyDraftPts);
     savedParcels.unshift({
@@ -3288,16 +4016,22 @@
           <div style="font-size:11px;color:#93a4b8;"><b>Perímetro:</b> ${Math.round(perM)} m</div>
           <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap;">
             <button class="btn btn-sm primary" data-act="share">🔗 Compartir</button>
+            <button class="btn btn-sm" data-act="edit">✏️ Editar</button>
             <button class="btn btn-sm ${pc.showGrid ? 'active' : ''}" data-act="grid"># Rejilla</button>
+            <button class="btn btn-sm green" data-act="cache">📥 Offline</button>
             <button class="btn btn-sm danger" data-act="del">Borrar</button>
           </div>
         </div>
       `;
       pop.querySelector('[data-act="share"]').onclick = () => shareParcel(pc);
+      pop.querySelector('[data-act="edit"]').onclick = () => { map.closePopup(); openParcelModalForEdit(pc); };
       pop.querySelector('[data-act="grid"]').onclick = () => {
         pc.showGrid = !pc.showGrid;
         persistParcels();
         renderSavedParcels();
+      };
+      pop.querySelector('[data-act="cache"]').onclick = () => {
+        prefetchBoundsTiles(poly.getBounds().pad(0.25), `finca "${pc.title}"`, [15, 16, 17, 18]);
       };
       pop.querySelector('[data-act="del"]').onclick = () => deleteParcel(pc.id);
       poly.bindPopup(pop);
@@ -3309,9 +4043,11 @@
           <div class="pin-title"><span class="dot" style="background:${col};"></span>${escapeXml(pc.title)}</div>
           <div class="pin-sub">${formatArea(areaM2)} · ${Math.round(perM)} m</div>
         </div>
-        <div class="row">
-          <button class="btn btn-sm ${pc.showGrid ? 'active' : ''}" title="Activar cuadrícula ${stepM}x${stepM} m">#</button>
-          <button class="btn btn-sm" title="Compartir finca por enlace">🔗</button>
+        <div class="row" style="gap:4px;">
+          <button class="btn btn-sm ${pc.showGrid ? 'active' : ''}" title="Cuadrícula ${stepM}x${stepM} m">#</button>
+          <button class="btn btn-sm" title="Pre-descargar finca offline (Z15-18)">📥</button>
+          <button class="btn btn-sm" title="Editar finca">✏️</button>
+          <button class="btn btn-sm" title="Compartir enlace">🔗</button>
           <button class="btn btn-sm" title="Ver finca">Ir</button>
           <button class="btn btn-sm danger" title="Borrar">✕</button>
         </div>
@@ -3323,13 +4059,15 @@
         renderSavedParcels();
         statusBar.textContent = pc.showGrid ? `Cuadrícula ${stepM}×${stepM} m activada en "${pc.title}".` : 'Cuadrícula desactivada.';
       };
-      btns[1].onclick = () => shareParcel(pc);
-      btns[2].onclick = () => {
+      btns[1].onclick = () => prefetchBoundsTiles(poly.getBounds().pad(0.25), `finca "${pc.title}"`, [15, 16, 17, 18]);
+      btns[2].onclick = () => openParcelModalForEdit(pc);
+      btns[3].onclick = () => shareParcel(pc);
+      btns[4].onclick = () => {
         map.fitBounds(poly.getBounds().pad(0.2));
         poly.openPopup();
         if (window.innerWidth < 768) sidebar.classList.add('collapsed');
       };
-      btns[3].onclick = () => deleteParcel(pc.id);
+      btns[5].onclick = () => deleteParcel(pc.id);
       parcelListEl.appendChild(row);
     });
   }
@@ -3385,12 +4123,15 @@
   })();
 
   // ==========================================================
-  // 8. PUNTOS GUARDADOS PERSISTENTES + FOTOS COMPRIMIDAS + ENLACE
+  // 8. PUNTOS GUARDADOS (IndexedDB FOTOS + EDITAR + FILTRO + GUIAR + PULSACIÓN LARGA)
   // ==========================================================
   let savedPins = [];
+  let pinFilterText = '';
+  let pinFilterColor = 'all';
   const savedPinsGroup = L.layerGroup().addTo(map);
   const pinListEl = document.getElementById('pin-list');
   const pinsCountEl = document.getElementById('pins-count');
+  const photoStorageInfoEl = document.getElementById('photo-storage-info');
 
   const lightbox = document.getElementById('photo-lightbox');
   const lightboxImg = document.getElementById('photo-lightbox-img');
@@ -3410,11 +4151,56 @@
 
   function persistPins() {
     try {
-      localStorage.setItem(STORAGE_PINS_KEY, JSON.stringify(savedPins));
+      const light = savedPins.map(p => {
+        const copy = { ...p };
+        if (copy.photo) {
+          copy.hasPhoto = true;
+          delete copy.photo;
+        }
+        return copy;
+      });
+      localStorage.setItem(STORAGE_PINS_KEY, JSON.stringify(light));
       return true;
     } catch {
-      statusBar.textContent = '⚠️ Memoria local llena (haz Backup JSON y borra fotos antiguas).';
+      statusBar.textContent = '⚠️ Memoria local llena (haz Backup JSON).';
       return false;
+    }
+  }
+
+  function updatePhotoStorageStats() {
+    let totalBytes = 0;
+    photoCacheMap.forEach(val => {
+      if (typeof val === 'string') totalBytes += val.length * 0.75;
+    });
+    const sizeTxt = totalBytes >= 1024 * 1024
+      ? (totalBytes / (1024 * 1024)).toFixed(2) + ' MB'
+      : Math.round(totalBytes / 1024) + ' KB';
+    photoStorageInfoEl.textContent = `Fotos seguras en IndexedDB: ${photoCacheMap.size} (${sizeTxt})`;
+  }
+
+  async function initPhotosIndexedDB() {
+    try {
+      let migrated = false;
+      for (const p of savedPins) {
+        if (p.photo && typeof p.photo === 'string') {
+          await CronoDB.putPhoto(p.id, p.photo);
+          photoCacheMap.set(p.id, p.photo);
+          p.hasPhoto = true;
+          delete p.photo;
+          migrated = true;
+        }
+      }
+      if (migrated) persistPins();
+
+      const all = await CronoDB.getAllPhotos();
+      all.forEach((v, k) => photoCacheMap.set(k, v));
+      savedPins.forEach(p => {
+        if (photoCacheMap.has(p.id)) p.hasPhoto = true;
+      });
+      updatePhotoStorageStats();
+      renderSavedPins();
+    } catch {
+      photoStorageInfoEl.textContent = 'IndexedDB no disponible (modo local)';
     }
   }
 
@@ -3444,43 +4230,82 @@
       await navigator.clipboard.writeText(url);
       statusBar.textContent = `Enlace del punto "${pin.title}" copiado.`;
     } catch {
-      prompt('Copia este enlace del punto:', url);
+      statusBar.textContent = 'No se pudo copiar automáticamente el enlace.';
     }
   }
 
+  // Filtros de lista de puntos (texto + color)
+  document.getElementById('pin-filter-input').addEventListener('input', e => {
+    pinFilterText = e.target.value.trim().toLowerCase();
+    renderSavedPins();
+  });
+  document.querySelectorAll('#pin-filter-colors .filter-chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('#pin-filter-colors .filter-chip').forEach(x => x.classList.remove('selected'));
+      ch.classList.add('selected');
+      pinFilterColor = ch.dataset.color;
+      renderSavedPins();
+    });
+  });
+
   function renderSavedPins() {
     savedPinsGroup.clearLayers();
-    pinsCountEl.textContent = String(savedPins.length);
+    const filtered = savedPins.filter(pin => {
+      if (pinFilterColor !== 'all' && (pin.color || '#38bdf8') !== pinFilterColor) return false;
+      if (pinFilterText) {
+        const hay = `${pin.title || ''} ${pin.note || ''}`.toLowerCase();
+        if (!hay.includes(pinFilterText)) return false;
+      }
+      return true;
+    });
+
+    const isFiltered = pinFilterColor !== 'all' || pinFilterText.length > 0;
+    pinsCountEl.textContent = isFiltered ? `${filtered.length}/${savedPins.length}` : String(savedPins.length);
+
     if (!savedPins.length) {
       pinListEl.innerHTML = '<p class="note">Todavía no hay puntos guardados.</p>';
       return;
     }
-    pinListEl.innerHTML = '';
-    savedPins.forEach(pin => {
+
+    const markerById = new Map();
+    const toDraw = isFiltered ? filtered : savedPins;
+    toDraw.forEach(pin => {
       const m = L.circleMarker([pin.lat, pin.lng], {
         radius: 8, color: '#fff', weight: 2, fillColor: pin.color || '#38bdf8', fillOpacity: 0.95
       }).addTo(savedPinsGroup);
+      markerById.set(pin.id, m);
 
+      const photoData = photoCacheMap.get(pin.id) || pin.photo || null;
       const popupEl = document.createElement('div');
       popupEl.innerHTML = `
         <div style="border-left:3px solid ${pin.color || '#38bdf8'};padding-left:8px;">
           <div style="font-weight:700;font-size:13px;">${escapeXml(pin.title)}</div>
           ${pin.note ? `<div style="margin:3px 0;color:#cbd5e1;">${escapeXml(pin.note)}</div>` : ''}
-          ${pin.photo ? `<img class="popup-photo" src="${pin.photo}" alt="Foto del punto" />` : ''}
+          ${photoData ? `<img class="popup-photo" src="${photoData}" alt="Foto del punto" />` : ''}
           <div style="font-size:11px;color:#93a4b8;margin-top:4px;">${pin.lat.toFixed(6)}, ${pin.lng.toFixed(6)}</div>
           <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
             <a href="https://maps.google.com/?q=${pin.lat},${pin.lng}" target="_blank">Google Maps ↗</a>
             <a href="https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?latitud=${pin.lat}&longitud=${pin.lng}" target="_blank">Catastro ↗</a>
           </div>
           <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
-            <button class="btn btn-sm primary" data-act="share">🔗 Compartir</button>
+            <button class="btn btn-sm warn" data-act="guide">🧭 Guiar</button>
+            <button class="btn btn-sm" data-act="edit">✏️ Editar</button>
+            <button class="btn btn-sm primary" data-act="share">🔗</button>
             <button class="btn btn-sm" data-act="copy">Coords</button>
             <button class="btn btn-sm danger" data-act="del">Borrar</button>
           </div>
         </div>
       `;
       const imgEl = popupEl.querySelector('.popup-photo');
-      if (imgEl) imgEl.onclick = () => openPhotoLightbox(pin.photo, `${pin.title}${pin.note ? ' — ' + pin.note : ''}`);
+      if (imgEl && photoData) imgEl.onclick = () => openPhotoLightbox(photoData, `${pin.title}${pin.note ? ' — ' + pin.note : ''}`);
+      popupEl.querySelector('[data-act="guide"]').onclick = () => {
+        map.closePopup();
+        startGuidanceTo(pin.lat, pin.lng, pin.title, pin.color);
+      };
+      popupEl.querySelector('[data-act="edit"]').onclick = () => {
+        map.closePopup();
+        openPinModalForEdit(pin);
+      };
       popupEl.querySelector('[data-act="share"]').onclick = () => sharePin(pin);
       popupEl.querySelector('[data-act="copy"]').onclick = () => {
         navigator.clipboard?.writeText(`${pin.lat.toFixed(6)}, ${pin.lng.toFixed(6)}`);
@@ -3488,34 +4313,52 @@
       };
       popupEl.querySelector('[data-act="del"]').onclick = () => deletePin(pin.id);
       m.bindPopup(popupEl);
+    });
 
+    if (!filtered.length) {
+      pinListEl.innerHTML = '<p class="note">Ningún punto coincide con ese filtro.</p>';
+      return;
+    }
+
+    pinListEl.innerHTML = '';
+    filtered.forEach(pin => {
+      const hasPh = pin.hasPhoto || photoCacheMap.has(pin.id);
       const row = document.createElement('div');
       row.className = 'pin-item';
       row.innerHTML = `
         <div class="pin-meta">
-          <div class="pin-title"><span class="dot" style="background:${pin.color || '#38bdf8'};"></span>${pin.photo ? '📷 ' : ''}${escapeXml(pin.title)}</div>
+          <div class="pin-title"><span class="dot" style="background:${pin.color || '#38bdf8'};"></span>${hasPh ? '📷 ' : ''}${escapeXml(pin.title)}</div>
           <div class="pin-sub">${pin.note ? escapeXml(pin.note) + ' · ' : ''}${pin.lat.toFixed(5)}, ${pin.lng.toFixed(5)}</div>
         </div>
-        <div class="row">
+        <div class="row" style="gap:4px;">
+          <button class="btn btn-sm" title="Guiar hasta aquí">🧭</button>
+          <button class="btn btn-sm" title="Editar punto">✏️</button>
           <button class="btn btn-sm" title="Compartir enlace">🔗</button>
           <button class="btn btn-sm" title="Ir al punto">Ir</button>
           <button class="btn btn-sm danger" title="Borrar">✕</button>
         </div>
       `;
-      row.querySelectorAll('button')[0].onclick = () => sharePin(pin);
-      row.querySelectorAll('button')[1].onclick = () => {
+      const btns = row.querySelectorAll('button');
+      btns[0].onclick = () => startGuidanceTo(pin.lat, pin.lng, pin.title, pin.color);
+      btns[1].onclick = () => openPinModalForEdit(pin);
+      btns[2].onclick = () => sharePin(pin);
+      btns[3].onclick = () => {
         map.setView([pin.lat, pin.lng], Math.max(map.getZoom(), 17));
-        m.openPopup();
+        const mk = markerById.get(pin.id);
+        if (mk) mk.openPopup();
         if (window.innerWidth < 768) sidebar.classList.add('collapsed');
       };
-      row.querySelectorAll('button')[2].onclick = () => deletePin(pin.id);
+      btns[4].onclick = () => deletePin(pin.id);
       pinListEl.appendChild(row);
     });
   }
 
-  function deletePin(id) {
+  async function deletePin(id) {
     savedPins = savedPins.filter(p => p.id !== id);
+    photoCacheMap.delete(id);
+    try { await CronoDB.deletePhoto(id); } catch {}
     persistPins();
+    updatePhotoStorageStats();
     renderSavedPins();
     statusBar.textContent = 'Punto eliminado.';
   }
@@ -3548,20 +4391,25 @@
           <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank">Google Maps ↗</a>
           <a href="https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?latitud=${lat}&longitud=${lng}" target="_blank">Catastro ↗</a>
         </div>
-        <div style="margin-top:7px;">
-          <button class="btn btn-sm primary" id="save-shared-pin-btn">📌 Guardar en mis puntos</button>
+        <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap;">
+          <button class="btn btn-sm primary" id="save-shared-pin-btn">📌 Guardar</button>
+          <button class="btn btn-sm warn" id="guide-shared-pin-btn">🧭 Guiar</button>
         </div>
       </div>
     `;
     wrap.querySelector('#save-shared-pin-btn').onclick = () => {
       savedPins.unshift({
-        id: 'pin_' + Date.now(), lat, lng, title, note, color, createdAt: new Date().toISOString()
+        id: 'pin_' + Date.now(), lat, lng, title, note, hasPhoto: false, color, createdAt: new Date().toISOString()
       });
       persistPins();
       renderSavedPins();
       map.removeLayer(sharedMarker);
       history.replaceState(null, '', `${location.pathname}#17/${lat.toFixed(5)}/${lng.toFixed(5)}`);
       statusBar.textContent = `Punto "${title}" guardado en tu lista.`;
+    };
+    wrap.querySelector('#guide-shared-pin-btn').onclick = () => {
+      map.closePopup();
+      startGuidanceTo(lat, lng, title, color);
     };
     sharedMarker.bindPopup(wrap).openPopup();
   })();
@@ -3589,11 +4437,13 @@
     });
   }
 
-  // Modal guardar punto
+  // Modal guardar / editar punto
   const pinBackdrop = document.getElementById('pin-modal-backdrop');
+  const pinHeadingEl = document.getElementById('pin-modal-heading');
   const pinCoordsLabel = document.getElementById('pin-modal-coords');
   const pinTitleInput = document.getElementById('pin-title-input');
   const pinNoteInput = document.getElementById('pin-note-input');
+  const pinSaveBtn = document.getElementById('pin-modal-save');
   const pinSrcCenterBtn = document.getElementById('pin-src-center');
   const pinSrcGpsBtn = document.getElementById('pin-src-gps');
   const pinPhotoInput = document.getElementById('pin-photo-input');
@@ -3603,6 +4453,14 @@
   let draftPinCoords = null;
   let draftPinColor = '#38bdf8';
   let draftPinPhoto = null;
+  let editingPinId = null;
+
+  function selectPinColor(col) {
+    draftPinColor = col || '#38bdf8';
+    document.querySelectorAll('#pin-colors .color-chip').forEach(x => {
+      x.classList.toggle('selected', x.dataset.color === draftPinColor);
+    });
+  }
 
   document.getElementById('pin-photo-btn').addEventListener('click', () => pinPhotoInput.click());
   pinPhotoInput.addEventListener('change', async e => {
@@ -3626,11 +4484,7 @@
   });
 
   document.querySelectorAll('#pin-colors .color-chip').forEach(ch => {
-    ch.addEventListener('click', () => {
-      document.querySelectorAll('#pin-colors .color-chip').forEach(x => x.classList.remove('selected'));
-      ch.classList.add('selected');
-      draftPinColor = ch.dataset.color;
-    });
+    ch.addEventListener('click', () => selectPinColor(ch.dataset.color));
   });
 
   function setDraftCoords(lat, lng, label) {
@@ -3638,13 +4492,42 @@
     pinCoordsLabel.textContent = `${label}: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   }
 
+  function openPinModalForEdit(pin) {
+    editingPinId = pin.id;
+    pinHeadingEl.textContent = '✏️ Editar punto';
+    pinSaveBtn.textContent = 'Guardar cambios';
+    pinTitleInput.value = pin.title || '';
+    pinNoteInput.value = pin.note || '';
+    selectPinColor(pin.color || '#38bdf8');
+    pinSrcCenterBtn.classList.remove('active');
+    pinSrcGpsBtn.classList.remove('active');
+    setDraftCoords(pin.lat, pin.lng, 'Coordenadas del punto');
+
+    const existingPhoto = photoCacheMap.get(pin.id) || null;
+    draftPinPhoto = existingPhoto;
+    if (existingPhoto) {
+      pinPhotoPreviewImg.src = existingPhoto;
+      const kb = Math.round((existingPhoto.length * 3 / 4) / 1024);
+      pinPhotoSizeEl.textContent = `Foto guardada (${kb} KB)`;
+      pinPhotoPreviewWrap.style.display = 'flex';
+    } else {
+      pinPhotoPreviewWrap.style.display = 'none';
+    }
+    pinBackdrop.style.display = 'flex';
+    setTimeout(() => pinTitleInput.focus(), 60);
+  }
+
   function openPinModal(mode, explicitLatLng) {
+    editingPinId = null;
+    pinHeadingEl.textContent = '📌 Guardar punto';
+    pinSaveBtn.textContent = 'Guardar';
     pinTitleInput.value = '';
     pinNoteInput.value = '';
     draftPinPhoto = null;
     pinPhotoPreviewWrap.style.display = 'none';
     pinSrcCenterBtn.classList.remove('active');
     pinSrcGpsBtn.classList.remove('active');
+    selectPinColor('#38bdf8');
 
     if (explicitLatLng) {
       setDraftCoords(explicitLatLng.lat, explicitLatLng.lng, 'Punto seleccionado');
@@ -3680,26 +4563,58 @@
     setDraftCoords(lastGps.lat, lastGps.lng, `Tu GPS (±${Math.round(lastGps.acc)} m)`);
   });
 
-  function closePinModal() { pinBackdrop.style.display = 'none'; }
+  function closePinModal() { pinBackdrop.style.display = 'none'; editingPinId = null; }
   document.getElementById('pin-modal-close').addEventListener('click', closePinModal);
   document.getElementById('pin-modal-cancel').addEventListener('click', closePinModal);
   pinBackdrop.addEventListener('click', e => { if (e.target === pinBackdrop) closePinModal(); });
 
-  document.getElementById('pin-modal-save').addEventListener('click', () => {
+  pinSaveBtn.addEventListener('click', async () => {
     if (!draftPinCoords) return;
     const title = pinTitleInput.value.trim() || `Punto ${savedPins.length + 1}`;
     const note = pinNoteInput.value.trim();
+
+    if (editingPinId) {
+      const target = savedPins.find(p => p.id === editingPinId);
+      if (target) {
+        target.lat = draftPinCoords.lat;
+        target.lng = draftPinCoords.lng;
+        target.title = title;
+        target.note = note;
+        target.color = draftPinColor;
+        target.hasPhoto = !!draftPinPhoto;
+        if (draftPinPhoto) {
+          photoCacheMap.set(target.id, draftPinPhoto);
+          try { await CronoDB.putPhoto(target.id, draftPinPhoto); } catch {}
+        } else {
+          photoCacheMap.delete(target.id);
+          try { await CronoDB.deletePhoto(target.id); } catch {}
+        }
+        persistPins();
+        updatePhotoStorageStats();
+        renderSavedPins();
+        statusBar.textContent = `Punto "${title}" actualizado.`;
+      }
+      closePinModal();
+      return;
+    }
+
+    const newId = 'pin_' + Date.now();
     savedPins.unshift({
-      id: 'pin_' + Date.now(),
+      id: newId,
       lat: draftPinCoords.lat,
       lng: draftPinCoords.lng,
       title,
       note,
-      photo: draftPinPhoto || null,
+      hasPhoto: !!draftPinPhoto,
       color: draftPinColor,
       createdAt: new Date().toISOString()
     });
+    if (draftPinPhoto) {
+      photoCacheMap.set(newId, draftPinPhoto);
+      try { await CronoDB.putPhoto(newId, draftPinPhoto); } catch {}
+    }
     if (persistPins()) {
+      updatePhotoStorageStats();
       renderSavedPins();
       closePinModal();
       statusBar.textContent = `Punto "${title}" guardado${draftPinPhoto ? ' con foto' : ''}.`;
@@ -3710,10 +4625,14 @@
   document.getElementById('add-pin-gps-btn').addEventListener('click', () => openPinModal('gps'));
   document.getElementById('add-pin-center-btn').addEventListener('click', () => openPinModal('center'));
 
-  // Backup / Restaurar JSON (puntos con fotos + fincas + historial de salidas)
-  document.getElementById('export-json-btn').addEventListener('click', () => {
+  // Backup / Restaurar JSON (incluye fotos desde IndexedDB + fincas + salidas)
+  document.getElementById('export-json-btn').addEventListener('click', async () => {
     const stamp = new Date().toISOString().slice(0, 10);
-    const payload = { version: 3, pins: savedPins, parcels: savedParcels, sessions: savedSessions };
+    const pinsWithPhotos = savedPins.map(p => ({
+      ...p,
+      photo: photoCacheMap.get(p.id) || null
+    }));
+    const payload = { version: 4, pins: pinsWithPhotos, parcels: savedParcels, sessions: savedSessions };
     downloadFile(`cronomapa-backup-${stamp}.json`, JSON.stringify(payload, null, 2), 'application/json');
     statusBar.textContent = `Backup JSON guardado (${savedPins.length} pts, ${savedParcels.length} fincas, ${savedSessions.length} salidas).`;
   });
@@ -3731,11 +4650,19 @@
 
       const pinIds = new Set(savedPins.map(p => p.id));
       let addedP = 0;
-      incomingPins.forEach(p => {
+      for (const p of incomingPins) {
         if (typeof p.lat === 'number' && typeof p.lng === 'number' && !pinIds.has(p.id)) {
-          savedPins.push(p); addedP++;
+          const copy = { ...p };
+          if (copy.photo && typeof copy.photo === 'string') {
+            photoCacheMap.set(copy.id, copy.photo);
+            try { await CronoDB.putPhoto(copy.id, copy.photo); } catch {}
+            copy.hasPhoto = true;
+            delete copy.photo;
+          }
+          savedPins.push(copy);
+          addedP++;
         }
-      });
+      }
 
       const parcelIds = new Set(savedParcels.map(p => p.id));
       let addedPc = 0;
@@ -3756,6 +4683,7 @@
       persistPins();
       persistParcels();
       persistSessions();
+      updatePhotoStorageStats();
       renderSavedPins();
       renderSavedParcels();
       renderSavedSessions();
@@ -3767,27 +4695,65 @@
   });
 
   renderSavedPins();
+  initPhotosIndexedDB();
 
-  // Clic derecho en PC (chincheta temporal + guardar)
+  // Menú contextual unificado: clic derecho (PC) + pulsación larga (móvil/iPhone)
   let tempPinMarker = null;
-  map.on('contextmenu', e => {
-    const lat = e.latlng.lat;
-    const lng = e.latlng.lng;
+  function openContextPopupAt(lat, lng) {
     if (tempPinMarker) map.removeLayer(tempPinMarker);
     const wrap = document.createElement('div');
     wrap.innerHTML = `
       <b>${lat.toFixed(6)}, ${lng.toFixed(6)}</b><br>
       <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank">Google Maps ↗</a> ·
       <a href="https://www1.sedecatastro.gob.es/Cartografia/mapa.aspx?latitud=${lat}&longitud=${lng}" target="_blank">Catastro ↗</a>
-      <div style="margin-top:6px;"><button class="btn btn-sm primary" id="ctx-save-pin">📌 Guardar este punto</button></div>
+      <div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-sm primary" id="ctx-save-pin">📌 Guardar</button>
+        <button class="btn btn-sm warn" id="ctx-guide-pin">🧭 Guiar aquí</button>
+      </div>
     `;
     wrap.querySelector('#ctx-save-pin').onclick = () => {
       map.closePopup();
       openPinModal('explicit', { lat, lng });
     };
+    wrap.querySelector('#ctx-guide-pin').onclick = () => {
+      map.closePopup();
+      startGuidanceTo(lat, lng, `${lat.toFixed(4)}, ${lng.toFixed(4)}`, '#f59e0b');
+    };
     tempPinMarker = L.marker([lat, lng]).addTo(map).bindPopup(wrap).openPopup();
     navigator.clipboard?.writeText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
     statusBar.textContent = `Coordenadas copiadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  }
+
+  map.on('contextmenu', e => openContextPopupAt(e.latlng.lat, e.latlng.lng));
+
+  // Pulsación larga táctil (550 ms sin arrastrar) en móvil
+  let lpTimer = null;
+  let lpStartX = 0, lpStartY = 0;
+  const mapEl = map.getContainer();
+  mapEl.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || drawingParcel || measuring || draggingSwipe || draggingLens) return;
+    if (e.target.closest('.leaflet-popup, .leaflet-control')) return;
+    const t = e.touches[0];
+    lpStartX = t.clientX;
+    lpStartY = t.clientY;
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(() => {
+      const rect = mapEl.getBoundingClientRect();
+      const ll = map.containerPointToLatLng([lpStartX - rect.left, lpStartY - rect.top]);
+      if (navigator.vibrate) navigator.vibrate(30);
+      openContextPopupAt(ll.lat, ll.lng);
+    }, 550);
+  }, { passive: true });
+  mapEl.addEventListener('touchmove', e => {
+    if (!lpTimer || !e.touches.length) return;
+    const t = e.touches[0];
+    if (Math.hypot(t.clientX - lpStartX, t.clientY - lpStartY) > 12) {
+      clearTimeout(lpTimer);
+      lpTimer = null;
+    }
+  }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(ev => {
+    mapEl.addEventListener(ev, () => { clearTimeout(lpTimer); lpTimer = null; }, { passive: true });
   });
 
   // ==========================================================
@@ -3982,6 +4948,47 @@
       statusBar.textContent = 'Overpass ocupado temporalmente; reintenta en unos segundos.';
     }
   });
+
+  const saveHerOfflineBtn = document.getElementById('save-heritage-offline-btn');
+  const clearHerOfflineBtn = document.getElementById('clear-heritage-offline-btn');
+  const herOfflineStatus = document.getElementById('heritage-offline-status');
+
+  saveHerOfflineBtn.addEventListener('click', async () => {
+    if (!lastHeritageElements.length) {
+      statusBar.textContent = 'Primero pulsa "Cargar patrimonio y vías" para tener elementos que guardar offline.';
+      return;
+    }
+    try {
+      const payload = { savedAt: new Date().toISOString(), elements: lastHeritageElements };
+      await CronoDB.putKV('heritage_offline', payload);
+      clearHerOfflineBtn.style.display = 'inline-block';
+      herOfflineStatus.textContent = `✅ Guardados ${lastHeritageElements.length} registros offline (alertas de cautela activas sin cobertura).`;
+      statusBar.textContent = `Patrimonio fijado offline (${lastHeritageElements.length} registros).`;
+    } catch {
+      statusBar.textContent = 'No se pudo guardar el patrimonio en memoria offline.';
+    }
+  });
+
+  clearHerOfflineBtn.addEventListener('click', async () => {
+    try { await CronoDB.deleteKV('heritage_offline'); } catch {}
+    clearHerOfflineBtn.style.display = 'none';
+    herOfflineStatus.textContent = 'Patrimonio offline borrado. Vuelve a cargar y fijar cuando cambies de zona.';
+    statusBar.textContent = 'Caché offline de patrimonio eliminada.';
+  });
+
+  (async function loadOfflineHeritageOnBoot() {
+    try {
+      const cached = await CronoDB.getKV('heritage_offline');
+      if (cached && Array.isArray(cached.elements) && cached.elements.length) {
+        lastHeritageElements = cached.elements;
+        renderHeritageElements(lastHeritageElements);
+        clearHerOfflineBtn.style.display = 'inline-block';
+        const d = cached.savedAt ? new Date(cached.savedAt) : null;
+        const dTxt = d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : '';
+        herOfflineStatus.textContent = `📦 Cargados ${cached.elements.length} registros offline${dTxt ? ' (guardados ' + dTxt + ')' : ''}.`;
+      }
+    } catch {}
+  })();
 
   document.getElementById('open-fontan-xunta').addEventListener('click', () => {
     window.open('https://mapas.xunta.gal/visores/historico/', '_blank');
@@ -4199,6 +5206,9 @@
     imgControls.style.display = 'none';
     document.getElementById('custom-file').value = '';
   });
+
+  // Restaurar última configuración de capas y filtros guardada
+  restoreUiState();
 
   // Inicializar reloj solar offline y actualizar cada 30 segundos
   updateSunInfo();
