@@ -315,6 +315,11 @@
       border-color: var(--green);
       color: #6ee7b7;
     }
+    .quick-btn.gps-free {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--warn);
+      color: #fcd34d;
+    }
     .quick-btn.recording {
       background: rgba(248, 113, 113, 0.24);
       border-color: var(--danger);
@@ -2389,7 +2394,10 @@
     } else {
       await releaseWakeLock();
       disableCompass();
-      statusBar.textContent = 'Modo Campo desactivado.';
+      if (!recordingTrack) stopGpsWatch(true);
+      statusBar.textContent = recordingTrack
+        ? 'Modo Campo desactivado (el rastro GPS sigue grabando).'
+        : 'Modo Campo y GPS desactivados.';
     }
     updateFieldBadge();
   }
@@ -2551,11 +2559,55 @@
     recordingTrack = false;
     trackRecBtn.textContent = '⏺️ Grabar rastro';
     trackRecBtn.classList.remove('danger');
-    quickGpsBtn.classList.remove('recording');
-    gpsStateBadge.textContent = watchId !== null ? 'Activo' : 'Inactivo';
+    updateGpsButtonVisuals();
     updateTrackUI();
     renderSavedSessions();
     statusBar.textContent = `Salida guardada en el historial (${savedSessions.length} salidas).`;
+  });
+
+  const gpsAutoFollowChk = document.getElementById('gps-autofollow');
+  let didInitialGpsZoom = false;
+
+  function updateGpsButtonVisuals() {
+    quickGpsBtn.classList.remove('active', 'gps-free', 'recording');
+    if (watchId === null) {
+      quickGpsBtn.title = 'Activar seguimiento GPS en vivo';
+      gpsWatchBtn.textContent = '📍 GPS vivo';
+      gpsWatchBtn.classList.remove('active');
+      gpsStateBadge.textContent = 'Inactivo';
+      return;
+    }
+    gpsWatchBtn.textContent = '⏹️ Parar GPS';
+    gpsWatchBtn.classList.add('active');
+    if (recordingTrack) {
+      quickGpsBtn.classList.add('recording');
+      gpsStateBadge.textContent = 'Grabando';
+    } else {
+      gpsStateBadge.textContent = gpsAutoFollowChk.checked ? 'Siguiendo' : 'Libre';
+    }
+    if (gpsAutoFollowChk.checked) {
+      quickGpsBtn.classList.add('active');
+      quickGpsBtn.title = 'GPS centrado · Pulsa para apagar GPS';
+    } else {
+      quickGpsBtn.classList.add('gps-free');
+      quickGpsBtn.title = 'Mapa libre · Pulsa para volver a centrar (o de nuevo para apagar)';
+    }
+  }
+
+  // Al arrastrar el mapa manualmente, soltar el centrado automático al instante
+  map.on('dragstart', () => {
+    if (watchId !== null && gpsAutoFollowChk.checked) {
+      gpsAutoFollowChk.checked = false;
+      updateGpsButtonVisuals();
+      statusBar.textContent = 'Mapa libre · Toca 📍 para recentrar (y otra vez para apagar GPS).';
+    }
+  });
+
+  gpsAutoFollowChk.addEventListener('change', () => {
+    if (gpsAutoFollowChk.checked && lastGps) {
+      map.setView([lastGps.lat, lastGps.lng], map.getZoom());
+    }
+    updateGpsButtonVisuals();
   });
 
   function startGpsWatch(centerNow = true) {
@@ -2563,23 +2615,27 @@
       statusBar.textContent = 'GPS no disponible en este navegador.';
       return;
     }
+    if (centerNow) {
+      gpsAutoFollowChk.checked = true;
+    }
     if (watchId !== null) {
-      if (centerNow && lastGps) map.setView([lastGps.lat, lastGps.lng], Math.max(map.getZoom(), 17));
+      if (centerNow && lastGps) {
+        map.setView([lastGps.lat, lastGps.lng], Math.max(map.getZoom(), 17));
+      }
+      updateGpsButtonVisuals();
       return;
     }
+    didInitialGpsZoom = false;
     statusBar.textContent = 'Iniciando seguimiento GPS en vivo...';
     gpsStateBadge.textContent = 'Buscando...';
+    updateGpsButtonVisuals();
 
     watchId = navigator.geolocation.watchPosition(pos => {
       const { latitude: lat, longitude: lng, accuracy: acc, altitude: ele, heading } = pos.coords;
-      const firstFix = !lastGps;
       lastGps = { lat, lng, acc, ele, heading };
 
       gpsAccEl.textContent = `±${Math.round(acc)} m`;
-      gpsStateBadge.textContent = recordingTrack ? 'Grabando' : 'Activo';
-      quickGpsBtn.classList.add('active');
-      gpsWatchBtn.textContent = '⏹️ Parar GPS';
-      gpsWatchBtn.classList.add('active');
+      updateGpsButtonVisuals();
 
       if (!gpsAccCircle) {
         gpsAccCircle = L.circle([lat, lng], {
@@ -2601,8 +2657,10 @@
       checkHeritageProximity();
       updateSunInfo();
 
-      if (firstFix || document.getElementById('gps-autofollow').checked) {
-        map.setView([lat, lng], firstFix ? Math.max(map.getZoom(), 17) : map.getZoom());
+      if (gpsAutoFollowChk.checked) {
+        const targetZoom = !didInitialGpsZoom ? Math.max(map.getZoom(), 17) : map.getZoom();
+        didInitialGpsZoom = true;
+        map.setView([lat, lng], targetZoom);
       }
 
       if (recordingTrack && acc <= 60) {
@@ -2619,32 +2677,62 @@
       }
     }, () => {
       statusBar.textContent = 'GPS bloqueado (en móvil requiere HTTPS y permiso de ubicación).';
-      stopGpsWatch();
+      stopGpsWatch(true);
     }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
   }
 
-  function stopGpsWatch() {
+  function stopGpsWatch(silent = false) {
     if (watchId !== null) {
       navigator.geolocation.clearWatch(watchId);
       watchId = null;
     }
     recordingTrack = false;
-    quickGpsBtn.classList.remove('active', 'recording');
-    gpsWatchBtn.textContent = '📍 GPS vivo';
-    gpsWatchBtn.classList.remove('active');
+    lastGps = null;
+    didInitialGpsZoom = false;
+    if (gpsMarker) { map.removeLayer(gpsMarker); gpsMarker = null; }
+    if (gpsAccCircle) { map.removeLayer(gpsAccCircle); gpsAccCircle = null; }
+    if (gpsHeadingMarker) { map.removeLayer(gpsHeadingMarker); gpsHeadingMarker = null; }
+    gpsAccEl.textContent = '—';
     trackRecBtn.textContent = '⏺️ Grabar rastro';
     trackRecBtn.classList.remove('danger');
-    gpsStateBadge.textContent = 'Inactivo';
+    proximityAlertEl.style.display = 'none';
+    updateGpsButtonVisuals();
+    if (!silent) {
+      statusBar.textContent = 'GPS desactivado · Ya puedes mover el mapa libremente.';
+    }
   }
 
+  // Botón rápido 📍 con 3 estados: Apagado -> Siguiendo -> (si arrastras: Mapa libre -> Recentrar) -> Apagado
   quickGpsBtn.addEventListener('click', () => {
-    if (watchId === null) startGpsWatch(true);
-    else if (lastGps) map.setView([lastGps.lat, lastGps.lng], Math.max(map.getZoom(), 17));
+    if (watchId === null) {
+      startGpsWatch(true);
+      return;
+    }
+    if (lastGps && !gpsAutoFollowChk.checked) {
+      gpsAutoFollowChk.checked = true;
+      map.setView([lastGps.lat, lastGps.lng], Math.max(map.getZoom(), 17));
+      updateGpsButtonVisuals();
+      statusBar.textContent = 'Centrado en tu GPS · Pulsa 📍 de nuevo para apagarlo.';
+      return;
+    }
+    if (recordingTrack) {
+      if (!confirm('Estás grabando un rastro GPS. ¿Quieres parar la grabación y apagar el GPS?')) {
+        gpsAutoFollowChk.checked = false;
+        updateGpsButtonVisuals();
+        statusBar.textContent = 'Mapa desbloqueado (el rastro sigue grabando).';
+        return;
+      }
+    }
+    stopGpsWatch();
   });
 
   gpsWatchBtn.addEventListener('click', () => {
-    if (watchId === null) startGpsWatch(true);
-    else stopGpsWatch();
+    if (watchId === null) {
+      startGpsWatch(true);
+    } else {
+      if (recordingTrack && !confirm('Estás grabando un rastro GPS. ¿Parar grabación y apagar GPS?')) return;
+      stopGpsWatch();
+    }
   });
 
   trackRecBtn.addEventListener('click', () => {
@@ -2653,14 +2741,12 @@
       startGpsWatch(true);
       trackRecBtn.textContent = '⏸️ Pausar rastro';
       trackRecBtn.classList.add('danger');
-      quickGpsBtn.classList.add('recording');
-      gpsStateBadge.textContent = 'Grabando';
+      updateGpsButtonVisuals();
       statusBar.textContent = 'Grabando recorrido GPS...';
     } else {
       trackRecBtn.textContent = '⏺️ Reanudar';
       trackRecBtn.classList.remove('danger');
-      quickGpsBtn.classList.remove('recording');
-      gpsStateBadge.textContent = watchId !== null ? 'Activo' : 'Pausado';
+      updateGpsButtonVisuals();
       statusBar.textContent = 'Grabación pausada.';
     }
   });
